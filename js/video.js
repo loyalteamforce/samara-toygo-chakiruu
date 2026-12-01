@@ -83,7 +83,8 @@
     };
     // Өз сүрөтүңүз фон болсо: тексттер ак түскө өтөт
     var coverUrl = safeUrl(d.cover), coverImg = null;
-    if (coverUrl) { T.ink = "#ffffff"; T.muted = "rgba(255,255,255,.82)"; T.accent = "#f1dba6"; }
+    var cvU = (window.Scenes && window.Scenes.okUrl(String(d.coverVideo || ""))) ? String(d.coverVideo) : "";
+    if (coverUrl || cvU) { T.ink = "#ffffff"; T.muted = "rgba(255,255,255,.82)"; T.accent = "#f1dba6"; }
     function loadImg(url) {
       return new Promise(function (res) {
         if (!url) return res(null);
@@ -111,7 +112,7 @@
         el.src = url; setTimeout(function () { fin(el.readyState >= 2); }, 9000);
       });
     }
-    var coverReady = (!coverUrl && window.Scenes && window.Scenes.has(theme) && !silkMode)
+    var coverReady = cvU ? loadVid(cvU).then(function (el) { if (el) coverImg = el; }) : (!coverUrl && window.Scenes && window.Scenes.has(theme) && !silkMode)
       ? (window.Scenes.videoOf(theme)
         ? loadVid(window.Scenes.videoOf(theme)).then(function (el) { if (el) { coverImg = el; sceneBg = true; } })
         : window.Scenes.image(theme, 540, 810).then(function (im) { if (im) { coverImg = im; sceneBg = true; } }))

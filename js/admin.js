@@ -149,6 +149,7 @@
     d.vstyle = $("vstyle").value; d.vpalette = $("vpal").value;
     put("age", $("age").value.replace(/\D/g, ""));
     put("cover", $("cover").value);
+    put("coverVideo", $("coverVideo").value);
     put("video", $("video").value);
     var cs = csCollect(); if (cs) d.cs = cs;
     var ly = layCollect(); if (ly) d.lay = ly;
@@ -175,7 +176,7 @@
     $("rsvpWa").value = d.rsvpWhatsapp || ""; layFill(d.lay);
     $("music").value = d.music || "";
     $("photos").value = (d.photos || []).join("\n");
-    $("cover").value = d.cover || "";
+    $("cover").value = d.cover || ""; $("coverVideo").value = d.coverVideo || "";
     $("vstyle").value = d.vstyle || "classic"; $("vpal").value = d.vpalette || "cream"; $("age").value = d.age || "";
     $("video").value = d.video || "";
     $("album").value = d.album || "";
@@ -197,6 +198,7 @@
   }
   var pendingCover = 0, pendingPhotos = 0;
   function renderThumbs() {
+    if (typeof renderCoverVideo === "function") renderCoverVideo();
     var ct = $("coverThumb"); ct.innerHTML = "";
     var cv = $("cover").value.trim();
     if (cv) ct.appendChild(thumb(cv, function () { $("cover").value = ""; renderThumbs(); schedule(); }));
@@ -262,6 +264,20 @@
   $("music").addEventListener("input", renderMusic);
 
   $("cover").addEventListener("input", renderThumbs);
+  function renderCoverVideo() {
+    var box = $("coverVideoThumb"); box.innerHTML = ""; var u = $("coverVideo").value.trim();
+    if (!u) return;
+    var v = document.createElement("video"); v.src = u + "#t=0.5"; v.muted = true; v.playsInline = true; v.preload = "metadata"; v.style.cssText = "width:64px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line)";
+    var x = document.createElement("button"); x.type = "button"; x.className = "btn btn-sm btn-ghost"; x.textContent = "Убрать"; x.addEventListener("click", function () { $("coverVideo").value = ""; renderCoverVideo(); schedule(); });
+    var w = document.createElement("div"); w.style.cssText = "display:flex;gap:10px;align-items:center"; w.appendChild(v); w.appendChild(x); box.appendChild(w);
+  }
+  if ($("coverVideoFile")) $("coverVideoFile").addEventListener("change", function () {
+    var f = this.files && this.files[0]; this.value = ""; if (!f) return; var st = $("coverVideoSt");
+    if (!P || !P.video) { st.textContent = "Загрузка не настроена."; return; }
+    st.className = "hint"; st.textContent = "Загружаем видео… 0%";
+    P.video(f, function (p) { st.textContent = "Загружаем видео… " + Math.round(p * 100) + "%"; }).then(function (u) { $("coverVideo").value = u; st.textContent = "Видео добавлено."; renderCoverVideo(); schedule(); })
+      .catch(function (er) { st.className = "hint err"; st.textContent = er.message === "format" ? "Нужен mp4, mov или webm." : er.message === "size" ? "Видео больше " + (er.maxMB || 20) + " МБ. Сожмите его." : "Не удалось загрузить. Проверьте интернет и попробуйте ещё раз."; });
+  });
   $("photos").addEventListener("input", renderThumbs);
 
   // ---------- Обновление ----------
@@ -308,7 +324,7 @@
 
   function update() {
     var d = collect();
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch (e) {}
+    if (!window.__editing) { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch (e) {} }
     var ok = d.names.length && d.date;
     ["btnCopy", "btnOpen", "btnVCopy", "btnVOpen"].forEach(function (id) { $(id).disabled = !ok; });
     $("btnWa").setAttribute("aria-disabled", ok ? "false" : "true");
@@ -427,7 +443,35 @@
     if (ty && TYPES.some(function (x) { return x[0] === ty; })) { $("type").value = ty; applyPresets(false); }
     schedule();
   }
+  // ---------- Кардардын жеке кабинети: заказды өзгөртүү ----------
+  function wireEdit(code, key) {
+    window.__editing = true;
+    var box = $("orderBox"); box.querySelector("h2").textContent = "Изменение заказа № " + code.toUpperCase();
+    Array.prototype.forEach.call(box.querySelectorAll("label, .ord-total, p.hint:not(.err)"), function (el) { el.hidden = true; });
+    var btn = $("btnOrder"), err = $("ordErr"), info = document.createElement("p"); info.className = "hint"; box.insertBefore(info, btn);
+    btn.textContent = "Сохранить изменения"; btn.disabled = true;
+    function show(msg, bad) { err.hidden = !msg; err.textContent = msg || ""; err.className = "hint" + (bad ? " err" : ""); }
+    if (!O || !O.enabled() || !key) { show("Для изменения откройте личный кабинет по сохранённой ссылке (страница заказа).", true); return; }
+    O.customerGet(code, key).then(function (r) {
+      if (!r || !r.data) { show("Заказ не найден или ссылка кабинета неверна.", true); return; }
+      fill(r.data); update();
+      var until = r.until ? new Date(r.until).toLocaleDateString("ru-RU") : "";
+      info.textContent = r.can_edit ? "Вы можете менять приглашение до " + until + ". Все изменения видны по вашей ссылке сразу после сохранения." : "Срок изменения заказа истёк" + (until ? " (" + until + ")" : "") + ". Напишите нам в WhatsApp.";
+      btn.disabled = !r.can_edit;
+    }).catch(function () { show("Не удалось загрузить заказ. Проверьте интернет.", true); });
+    btn.addEventListener("click", function () {
+      var d = collect(); if (!d.names.length || !d.date) { show("Впишите имя и дату тоя.", true); return; }
+      btn.disabled = true; btn.textContent = "Сохраняем…"; show("");
+      O.customerUpdate(code, key, d).then(function () {
+        toast("Сохранено ✓"); btn.textContent = "Сохранить изменения"; btn.disabled = false;
+        var a = document.getElementById("custBack"); if (!a) { a = document.createElement("a"); a.id = "custBack"; a.className = "btn btn-ghost"; a.textContent = "К моему заказу →"; a.href = "order.html?i=" + encodeURIComponent(code); a.style.marginTop = "10px"; box.appendChild(a); }
+      }).catch(function (e) { btn.disabled = false; btn.textContent = "Сохранить изменения"; show(/expired/.test(e.message) ? "Срок изменения истёк." : "Не удалось сохранить. Попробуйте ещё раз.", true); });
+    });
+  }
+
   function wireOrder() {
+    var q0 = new URLSearchParams(location.search), ed = O && O.clean(q0.get("edit"));
+    if (ed) { wireEdit(ed, q0.get("k") || O.keyFor(ed)); return; }
     document.querySelectorAll("input[name=product]").forEach(function (r) { r.addEventListener("change", showPrice); });
     showPrice();
     if (O && O.enabled()) O.prices().then(function (p) { if (p && p.site != null) { PRICES = p; showPrice(); } }).catch(function () {});
@@ -444,8 +488,9 @@
       try { localStorage.setItem("samara-contact", JSON.stringify({ n: name, p: phone })); } catch (e) {}
       btn.disabled = true; btn.textContent = "Отправляем…";
       O.create(curProduct(), d, name, phone).then(function (r) {
+        if (r && r.key) O.saveKey(r.code, r.key);
         try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
-        location.href = "order.html?i=" + encodeURIComponent(r.code);
+        location.href = "order.html?i=" + encodeURIComponent(r.code) + (r && r.key ? "&k=" + encodeURIComponent(r.key) : "");
       }).catch(function (e) {
         btn.disabled = false; btn.textContent = "Оформить заказ →";
         err.textContent = "Не удалось оформить заказ. Проверьте интернет и попробуйте ещё раз." + (e && e.message ? " (" + e.message + ")" : ""); err.hidden = false;

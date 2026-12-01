@@ -5,6 +5,9 @@
   var qs = new URLSearchParams(location.search);
   var code = O.clean(qs.get("i"));
   var lang = Sh.getLang(), cur = null, timer = null, LS = "samara-orders";
+  var kq = qs.get("k");
+  if (code && kq) { O.saveKey(code, kq); try { qs.delete("k"); history.replaceState(null, "", location.pathname + "?" + qs.toString()); } catch (e) {} }
+  var cab = null;
 
   var T = {
     ky: {
@@ -19,6 +22,7 @@
       auto: "Бул бет өзү жаңыланат.", preview: "Чакыруунун көрүнүшү (төлөнгөнгө чейин фильграндуу)",
       readyTitle: "Төлөм ырасталды! Даяр шилтемелер:", linkInv: "Чакыруу шилтемеси", linkVid: "Видео-чакыруу (телефондо ачып «Видеону жүктөп алуу» басыңыз)",
       open: "Ачуу", copy: "Көчүрүү", share: "WhatsApp'ка жөнөтүү",
+      cabTitle: "Жеке кабинет", cabText: "Чакырууну {d} чейин өзгөртө аласыз.", cabBtn: "Чакырууну өзгөртүү", cabExpired: "Өзгөртүү мөөнөтү бүттү. Бизге WhatsApp'ка жазыңыз.", cabLink: "Башка телефондон кирүү үчүн шилтеме (эч кимге бербеңиз):",
       waReady: "WhatsApp үчүн даяр текст (жөн гана көчүрүп жөнөтүңүз)", guestsTitle: "Конокторго жеке шилтемелер", guestsHint: "Коноктордун аттарын жазыңыз (ар бири жаңы сапка) — ар бирине өзүнчө шилтеме чыгат.", guestsBtn: "Шилтемелерди түзүү",
       edit: "Маалыматты өзгөртүү керек болсо, бизге WhatsApp'ка жазыңыз — шилтеме ошол бойдон калат.",
       waPay: "Саламатсызбы! Заказ №{c} төлөндү: {s} сом. Чекти тиркедим.", waGuest: "Урматтуу {n}! Сизди тойубузга чакырабыз\n{l}"
@@ -35,6 +39,7 @@
       auto: "Страница обновляется сама.", preview: "Как выглядит приглашение (до оплаты — с надписью)",
       readyTitle: "Оплата подтверждена! Ваши ссылки:", linkInv: "Ссылка на приглашение", linkVid: "Видео-приглашение (откройте на телефоне и нажмите «Скачать видео»)",
       open: "Открыть", copy: "Копировать", share: "Отправить в WhatsApp",
+      cabTitle: "Личный кабинет", cabText: "Вы можете изменить приглашение до {d}.", cabBtn: "Изменить приглашение", cabExpired: "Срок изменения истёк. Напишите нам в WhatsApp.", cabLink: "Ссылка для входа с другого телефона (никому не передавайте):",
       waReady: "Готовый текст для WhatsApp (просто скопируйте и отправьте)", guestsTitle: "Личные ссылки для гостей", guestsHint: "Впишите имена гостей — по одному в строке. У каждого будет своя ссылка.", guestsBtn: "Создать ссылки",
       edit: "Если нужно что-то изменить, напишите нам в WhatsApp — ссылка останется прежней.",
       waPay: "Здравствуйте! Заказ №{c} оплачен: {s} сом. Чек прикладываю.", waGuest: "Уважаемый(ая) {n}! Приглашаем вас на наш той\n{l}"
@@ -79,7 +84,7 @@
     var inv = abs("i/" + code), vid = abs("v/" + code), wtxt = window.Orders.waText(d, inv);
     var html =
       '<h1 class="center">' + esc(tx.title) + esc(code.toUpperCase()) + "</h1>" +
-      '<p class="center"><span class="ord-chip ' + (paid ? "ok" : "wait") + '">' + esc(tx.st[r.status] || r.status) + "</span></p>" +
+      '<p class="center"><span class="ord-chip ' + (paid ? "ok" : "wait") + '">' + esc(tx.st[r.status] || r.status) + "</span></p>" + '<div id="cab"></div>' +
       '<div class="ord-card"><div class="ord-row"><span>' + esc(tx.prod[r.product] || r.product) + "</span><b>" + esc(r.price) + " " + esc(Sh.tr(lang, "som")) + "</b></div>" +
         (names ? '<div class="ord-row"><span>' + esc(names) + "</span><span>" + esc(dateStr) + "</span></div>" : "") + "</div>";
 
@@ -104,7 +109,7 @@
     var frame = r.product === "video" ? "video.html?i=" + code + "&preview=1" : "davet.html?i=" + code + "&preview=1&lang=" + lang;
     html += '<h2 class="center ord-h">' + esc(tx.preview) + '</h2><div class="phone ord-phone"><div class="phone-notch"></div><iframe src="' + esc(frame) + '" title="preview"></iframe></div>';
     pg.innerHTML = html;
-    wire(r, inv);
+    wire(r, inv); renderCab();
   }
 
   function linkRow(label, link) {
@@ -132,6 +137,20 @@
         row.appendChild(b); row.appendChild(c); row.appendChild(w); list.appendChild(row);
       });
     });
+  }
+
+  function renderCab() {
+    var el = document.getElementById("cab"), key = O.keyFor(code); if (!el || !key) return;
+    var tx = t();
+    function draw() {
+      if (!cab) return; var until = cab.until ? (function (d) { function z(n) { return (n < 10 ? "0" : "") + n; } return z(d.getDate()) + "." + z(d.getMonth() + 1) + "." + d.getFullYear(); })(new Date(cab.until)) : "";
+      el.innerHTML = '<div class="ord-card ready"><h2>' + esc(tx.cabTitle) + "</h2>" +
+        (cab.can_edit ? '<p>' + esc(tx.cabText.replace("{d}", until)) + '</p><a class="btn btn-solid" href="create.html?edit=' + esc(code) + '">' + esc(tx.cabBtn) + "</a>" : "<p>" + esc(tx.cabExpired) + "</p>") +
+        '<p class="hint" style="margin-top:12px">' + esc(tx.cabLink) + '</p><div class="ord-link"><input readonly value="' + esc(location.origin + location.pathname + "?i=" + code + "&k=" + key) + '"><div class="ord-btns"><button type="button" class="btn btn-sm btn-ghost" id="cabCopy">' + esc(tx.copy) + "</button></div></div></div>";
+      var b = document.getElementById("cabCopy"); if (b) b.addEventListener("click", function () { copy(location.origin + location.pathname + "?i=" + code + "&k=" + key); });
+    }
+    if (cab) return draw();
+    O.customerGet(code, key).then(function (r) { cab = r; draw(); }).catch(function () {});
   }
 
   function load(silent) {

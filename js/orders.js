@@ -42,6 +42,11 @@
     prices: function () { return rpc("samara_prices"); },
     create: function (product, data, name, phone) { return rpc("samara_create_order", { p_product: product, p_data: data, p_name: name, p_phone: phone }); },
     get: function (code) { return rpc("samara_get_invitation", { p_code: clean(code) }); },
+    // кардардын жеке кабинети (ачкыч менен)
+    keyFor: function (code) { try { return (JSON.parse(localStorage.getItem("samara-keys") || "{}"))[code] || ""; } catch (e) { return ""; } },
+    saveKey: function (code, key) { try { var m = JSON.parse(localStorage.getItem("samara-keys") || "{}"); m[code] = key; localStorage.setItem("samara-keys", JSON.stringify(m)); } catch (e) {} },
+    customerGet: function (code, key) { return rpc("samara_customer_get", { p_code: clean(code), p_key: String(key || "") }); },
+    customerUpdate: function (code, key, data) { return rpc("samara_customer_update", { p_code: clean(code), p_key: String(key || ""), p_data: data }); },
     // администратор
     secret: secret,
     saveSecret: function (v) { try { localStorage.setItem(SECRET_KEY, v); } catch (e) {} },

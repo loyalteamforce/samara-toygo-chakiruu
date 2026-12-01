@@ -639,3 +639,6 @@ body[data-scn="dark"] .btn-solid, body[data-scn="dark"] .btn:hover { color: var(
 
 body[data-scn] .hero .hero-sub, body[data-scn] .hero .hero-city, body[data-scn] .hero .hd-side { color: var(--c-small, var(--muted)); }
 .scene-art video.sa-photo { pointer-events: none; }
+
+.hero-photo video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--cpos, 50% 50%); transform: scale(var(--czoom, 1)); transform-origin: var(--cpos, 50% 50%); pointer-events: none; }
+.hero.has-cvideo .hero-photo::before { display: none; }
