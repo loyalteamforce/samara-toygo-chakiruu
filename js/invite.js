@@ -267,20 +267,20 @@
 
     // ---------- Чакыруу тексти ----------
     html +=
-      '<section class="block text-block reveal">' + (isGarden ? garland(120, 41, false) : "") +
+      '<section class="block text-block reveal" data-sec="text">' + (isGarden ? garland(120, 41, false) : "") +
         '<h2 class="greet">' + greet + "</h2>" +
         '<p class="body-text">' + esc(d.text).replace(/\n/g, "<br>") + "</p>" +
         (d.hosts ? '<p class="hosts">' + t.respect + "<br><strong>" + esc(d.hosts) + "</strong></p>" : "") +
       "</section>";
 
     // ---------- Календарь ----------
-    html += '<section class="block reveal"><h2>' + t.calendar + "</h2>" + calendar(year, mon, day, lang, t) +
+    html += '<section class="block reveal" data-sec="calendar"><h2>' + t.calendar + "</h2>" + calendar(year, mon, day, lang, t) +
       '<p class="cal-caption">' + t.wd[local.getDay()] + ", " + day + " " + L[lang].months[mon] + " " + year + " · " + timeStr + "</p>" +
       '<button type="button" class="btn cal-add" id="addCal">' + t.addCal + "</button></section>";
 
     // ---------- Обратный отсчёт ----------
     html +=
-      '<section class="block reveal"><h2>' + t.countdown + "</h2>" +
+      '<section class="block reveal" data-sec="countdown"><h2>' + t.countdown + "</h2>" +
         '<div class="countdown" id="countdown">' +
           ["days", "hours", "minutes", "seconds"].map(function (k) {
             return '<div class="cd-cell"><span class="cd-num" data-k="' + k + '">0</span><span class="cd-label">' + t[k] + "</span></div>";
@@ -290,7 +290,7 @@
 
     // ---------- Программа ----------
     if (d.program && d.program.length) {
-      html += '<section class="block reveal"><h2>' + t.program + '</h2><ol class="program">' +
+      html += '<section class="block reveal" data-sec="program"><h2>' + t.program + '</h2><ol class="program">' +
         d.program.map(function (p) {
           return '<li><span class="p-time">' + esc(p.time) + '</span><span class="p-dot"></span><span class="p-info"><strong>' +
             esc(p.title) + "</strong>" + (p.note ? "<small>" + esc(p.note) + "</small>" : "") + "</span></li>";
@@ -300,7 +300,7 @@
     // ---------- Жер ----------
     if (d.venue) {
       html +=
-        '<section class="block reveal"><h2>' + t.venue + "</h2>" +
+        '<section class="block reveal" data-sec="venue"><h2>' + t.venue + "</h2>" +
           '<p class="venue-name">' + esc(d.venue.name) + "</p>" +
           '<p class="venue-addr">' + esc(d.venue.address) + "</p>" +
           (safeUrl(d.venue.map) ? '<a class="btn" href="' + esc(safeUrl(d.venue.map)) + '" target="_blank" rel="noopener">' + t.openMap + "</a>" : "") +
@@ -310,7 +310,7 @@
     // ---------- Сүрөттөр ----------
     var photos = (Array.isArray(d.photos) ? d.photos : []).map(safeUrl).filter(Boolean);
     if (photos.length) {
-      html += '<section class="block reveal"><h2>' + t.gallery + '</h2><div class="gallery">' +
+      html += '<section class="block reveal" data-sec="gallery"><h2>' + t.gallery + '</h2><div class="gallery">' +
         photos.map(function (src) { return '<img loading="lazy" src="' + esc(src) + '" alt="">'; }).join("") +
         "</div></section>";
     }
@@ -318,13 +318,13 @@
     // ---------- YouTube видео ----------
     var yt = ytId(d.video);
     if (yt) {
-      html += '<section class="block reveal"><h2>' + t.video + '</h2><div class="video-wrap"><iframe src="https://www.youtube-nocookie.com/embed/' + yt +
+      html += '<section class="block reveal" data-sec="other"><h2>' + t.video + '</h2><div class="video-wrap"><iframe src="https://www.youtube-nocookie.com/embed/' + yt +
         '?rel=0" title="' + t.video + '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></section>';
     }
 
     // ---------- Дресс-код ----------
     if (d.dresscode) {
-      html += '<section class="block reveal"><h2>' + t.dress + '</h2><p class="body-text">' + esc(d.dresscode) + "</p>" +
+      html += '<section class="block reveal" data-sec="other"><h2>' + t.dress + '</h2><p class="body-text">' + esc(d.dresscode) + "</p>" +
         (Array.isArray(d.dressColors) && d.dressColors.length ? '<div class="swatches">' + d.dressColors.filter(function (c) { return /^#[0-9a-f]{3,8}$/i.test(c); }).map(function (c) {
           return '<span style="background:' + c + '"></span>';
         }).join("") + "</div>" : "") + "</section>";
@@ -335,7 +335,7 @@
       var opts = "";
       for (var i = 1; i <= 6; i++) opts += '<option value="' + i + '">' + i + " " + t.person + "</option>";
       html +=
-        '<section class="block reveal" id="rsvp"><h2>' + t.rsvp + "</h2>" +
+        '<section class="block reveal" id="rsvp" data-sec="rsvp"><h2>' + t.rsvp + "</h2>" +
           (d.rsvpUntil ? '<p class="body-text">' + t.rsvpUntil.replace("{d}", esc(d.rsvpUntil)) + "</p>" : "") +
           '<form class="rsvp" id="rsvpForm" novalidate>' +
             '<label>' + t.name + '<input name="name" autocomplete="name" value="' + esc(guest) + '" required></label>' +
@@ -353,9 +353,9 @@
 
     // ---------- Аягы ----------
     html +=
-      ((d.album && /^https?:\/\//i.test(d.album)) ? '<section class="block album reveal"><h2>' + t.album + '</h2><p class="body-text">' + t.albumText +
+      ((d.album && /^https?:\/\//i.test(d.album)) ? '<section class="block album reveal" data-sec="other"><h2>' + t.album + '</h2><p class="body-text">' + t.albumText +
         '</p><a class="btn btn-solid" href="' + esc(d.album) + '" target="_blank" rel="noopener">📷 ' + t.albumBtn + "</a></section>" : "") +
-      '<section class="finale reveal">' +
+      '<section class="finale reveal" data-sec="finale">' +
         '<div class="ornament">' + O.divider + "</div>" +
         '<p class="monogram">' + esc(initials) + "</p>" +
         "<h2>" + t.waitYou + "</h2>" +
@@ -381,6 +381,7 @@
     }
     if (orderStatus && orderStatus !== "paid") html += '<div class="wm" aria-hidden="true"></div>';
     app.innerHTML = html;
+    if (d.sec && window.SecBg) { try { window.SecBg.apply(app, d.sec); } catch (e) {} }
     var sb = document.getElementById("sbBack");
     if (sb) sb.addEventListener("click", function () {
       var same = document.referrer && document.referrer.indexOf(location.host) > -1;

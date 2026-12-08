@@ -663,3 +663,10 @@ body[data-scn] .hero .hero-sub, body[data-scn] .hero .hero-city, body[data-scn] 
 .decor-corners { inset: 0; display: block; } .decor-corners .dc { position: absolute; width: calc(54px * var(--dsz, 1)); } .decor-corners .dc svg { width: 100%; }
 .decor-corners .tl { top: 14px; left: 14px; } .decor-corners .tr { top: 14px; right: 14px; transform: scaleX(-1); } .decor-corners .bl { bottom: 14px; left: 14px; transform: scaleY(-1); } .decor-corners .br { bottom: 14px; right: 14px; transform: scale(-1, -1); }
 body[data-scn] .hero > .decor { position: absolute; }
+
+.decor-img { left: 0; right: 0; justify-content: center; transform: translate(var(--dx, 0), var(--dy, 0)); }
+.decor-img.decor-mid { transform: translate(var(--dx, 0), calc(-50% + var(--dy, 0))); }
+.decor-img .dimg { display: block; width: calc(min(78vw, 360px) * var(--dsz, 1)); height: auto; max-width: none; }
+.decor-img .dmask { background: currentColor; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
+.decor-art, .decor-flora { transform: translate(var(--dx, 0), var(--dy, 0)); } .decor-mid.decor-art { transform: translate(var(--dx, 0), calc(-50% + var(--dy, 0))); }
+.block.has-secbg, .finale.has-secbg { border-radius: 18px; } .block.has-secbg { box-shadow: none; } .has-secbg h2, .has-secbg .body-text, .has-secbg p { color: inherit; }

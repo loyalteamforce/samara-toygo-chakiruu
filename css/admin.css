@@ -232,3 +232,7 @@ input[type="range"] { width: 100%; }
 .dot:hover { transform: scale(1.12); }
 @media (max-width: 420px) { .sy-dots { grid-template-columns: repeat(7, 1fr); } }
 .lay-pick { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; } .lay-pick label { display: flex; align-items: center; gap: 8px; font-size: 13px; } .lay-pick input[type="color"] { width: 40px; height: 32px; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: #fff; }
+
+.dec-row { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #fff; margin-bottom: 10px; display: grid; gap: 10px; }
+.dec-h { display: flex; align-items: center; justify-content: space-between; }
+.sb-seg { grid-template-columns: repeat(4, 1fr); } .sb-p { display: grid; gap: 10px; } .sb-p[hidden] { display: none; } #secEd { display: grid; gap: 10px; }

@@ -32,10 +32,18 @@
   var KINDS = [["medal", "Медальон (кошкор муйуз)"], ["horns", "Рога"], ["divider", "Разделитель"], ["laurel", "Лавровый венок"], ["corner", "Узорные уголки"],
     ["roses-red", "Красные розы"], ["roses-white", "Белые розы"], ["roses-bordo", "Бордовые розы"], ["roses-blush", "Нежные розы"], ["peony", "Пионы"], ["hydrangea", "Гортензия"]];
   var HEX = /^#[0-9a-f]{6}$/i;
-  function html(cfg) {
+  var ASSETS = {}; (window.DECOR_ASSETS || []).forEach(function (a) { ASSETS[a[0]] = { n: a[1], w: a[2], h: a[3], tint: !!a[4] }; });
+  function one(cfg) {
     if (!cfg || !cfg.k) return "";
-    var k = cfg.k, pos = { top: 1, mid: 1, bottom: 1 }[cfg.p] ? cfg.p : "top", size = Math.max(30, Math.min(220, +cfg.s || 100)), op = Math.max(10, Math.min(100, cfg.o != null ? +cfg.o : 100)), col = HEX.test(cfg.c || "") ? cfg.c : "";
-    var style = "--dsz:" + size / 100 + ";--dop:" + op / 100 + (col ? ";color:" + col : "");
+    var k = String(cfg.k), pos = { top: 1, mid: 1, bottom: 1 }[cfg.p] ? cfg.p : "top", size = Math.max(20, Math.min(400, +cfg.s || 100)), op = Math.max(10, Math.min(100, cfg.o != null ? +cfg.o : 100)), col = HEX.test(cfg.c || "") ? cfg.c : "";
+    var dx = Math.max(-100, Math.min(100, +cfg.x || 0)), dy = Math.max(-100, Math.min(100, +cfg.y || 0));
+    var style = "--dsz:" + size / 100 + ";--dop:" + op / 100 + ";--dx:" + dx + "%;--dy:" + dy + "svh" + (col ? ";color:" + col : "");
+    if (k.indexOf("img:") === 0) {
+      var id = k.slice(4), A = ASSETS[id]; if (!A) return "";
+      var url = "assets/decor/" + id + ".webp", ratio = A.w + " / " + A.h;
+      var inner = A.tint ? '<span class="dimg dmask" style="aspect-ratio:' + ratio + ";-webkit-mask-image:url(" + url + ");mask-image:url(" + url + ')"></span>' : '<img class="dimg" src="' + url + '" alt="" width="' + A.w + '" height="' + A.h + '" loading="eager">';
+      return '<div class="decor decor-img decor-' + pos + '" style="' + style + '">' + inner + "</div>";
+    }
     if (k === "corner") {
       var c = corner();
       return '<div class="decor decor-corners" style="' + style + '"><span class="dc tl">' + c + '</span><span class="dc tr">' + c + '</span><span class="dc bl">' + c + '</span><span class="dc br">' + c + "</span></div>";
@@ -47,5 +55,9 @@
     var svg = { medal: medal, horns: horns, divider: divider, laurel: laurel }[k]; if (!svg) return "";
     return '<div class="decor decor-art decor-' + pos + " k-" + k + '" style="' + style + '">' + svg() + "</div>";
   }
-  window.Decor = { kinds: KINDS, html: html };
+  function html(cfg) {
+    var list = Array.isArray(cfg) ? cfg : (cfg ? [cfg] : []);
+    return list.slice(0, 3).map(one).join("");
+  }
+  window.Decor = { kinds: KINDS, assets: ASSETS, html: html };
 })();

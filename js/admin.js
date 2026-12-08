@@ -139,21 +139,48 @@
   // WhatsApp номерин тууралоо: 0550... же 550... же +996... → 996550...
   function waNorm(v) { var d = String(v || "").replace(/\D/g, ""); if (d.length === 9) d = "996" + d; else if (d.length === 10 && d.charAt(0) === "0") d = "996" + d.slice(1); return d; }
 
-  // ---------- Жасалгалар ----------
+  var secEd = $("secEd") && window.SecBg ? window.SecBg.mount($("secEd"), function () { schedule(); }) : null;
+
+  // ---------- Жасалгалар (3 чейин) ----------
+  var decItems = [];
+  function decKindOptions(sel) {
+    var out = '<option value="">Выберите…</option><optgroup label="Ваши цветы и орнаменты">';
+    (window.DECOR_ASSETS || []).forEach(function (x) { out += '<option value="img:' + x[0] + '"' + (sel === "img:" + x[0] ? " selected" : "") + ">" + x[1] + "</option>"; });
+    out += '</optgroup><optgroup label="Рисованные">';
+    window.Decor.kinds.forEach(function (k) { out += '<option value="' + k[0] + '"' + (sel === k[0] ? " selected" : "") + ">" + k[1] + "</option>"; });
+    return out + "</optgroup>";
+  }
+  function decRender() {
+    var box = $("decList"); if (!box || !window.Decor) return;
+    box.innerHTML = decItems.map(function (it, i) {
+      var A = window.Decor.assets[String(it.k || "").replace(/^img:/, "")];
+      var tintable = !A || A.tint || !/^img:/.test(it.k || "");
+      return '<div class="dec-row" data-i="' + i + '"><div class="dec-h"><b>Украшение ' + (i + 1) + '</b><button type="button" class="btn btn-sm btn-ghost" data-del="1">Убрать</button></div>' +
+        '<div class="row2"><label>Что<select data-f="k">' + decKindOptions(it.k) + '</select></label><label>Положение<select data-f="p"><option value="top"' + (it.p === "top" ? " selected" : "") + '>Сверху</option><option value="mid"' + (it.p === "mid" ? " selected" : "") + '>По центру</option><option value="bottom"' + (it.p === "bottom" ? " selected" : "") + '>Снизу</option></select></label></div>' +
+        '<div class="lay-grid"><label>Размер <output>' + (it.s || 100) + '%</output><input type="range" data-f="s" min="20" max="400" step="5" value="' + (it.s || 100) + '"></label>' +
+        '<label>Прозрачность <output>' + (it.o != null ? it.o : 100) + '%</output><input type="range" data-f="o" min="10" max="100" step="5" value="' + (it.o != null ? it.o : 100) + '"></label>' +
+        '<label>Сдвиг влево / вправо <output>' + (it.x || 0) + '</output><input type="range" data-f="x" min="-60" max="60" step="2" value="' + (it.x || 0) + '"></label>' +
+        '<label>Сдвиг вверх / вниз <output>' + (it.y || 0) + '</output><input type="range" data-f="y" min="-60" max="60" step="2" value="' + (it.y || 0) + '"></label></div>' +
+        (tintable ? '<div class="lay-pick"><label>Цвет <input type="color" data-f="c" value="' + (it.c || "#c9a24d") + '"></label><label class="chk"><input type="checkbox" data-f="auto"' + (it.c ? "" : " checked") + '> Цвет дизайна</label></div>' : '<p class="hint">Картинка в своих цветах.</p>') + "</div>";
+    }).join("");
+    $("decAdd").hidden = decItems.length >= 3;
+  }
   function decCollect() {
-    if (!$("decK") || !$("decK").value) return null;
-    var o = { k: $("decK").value, p: $("decP").value, s: +$("decS").value, o: +$("decO").value };
-    if (!$("decAuto").checked) o.c = $("decC").value; return o;
+    var out = decItems.filter(function (x) { return x.k; }).map(function (x) { var o = { k: x.k, p: x.p || "top", s: +x.s || 100, o: x.o != null ? +x.o : 100 }; if (x.x) o.x = +x.x; if (x.y) o.y = +x.y; if (x.c) o.c = x.c; return o; });
+    return out.length ? out : null;
   }
-  function decOut() { ["decS", "decO"].forEach(function (id) { var el = $(id), out = el && el.parentNode.querySelector("output"); if (out) out.textContent = el.value + "%"; }); }
-  function decFill(x) {
-    if (!$("decK")) return; x = x || {};
-    $("decK").value = x.k || ""; $("decP").value = x.p || "top"; $("decS").value = x.s || 100; $("decO").value = x.o != null ? x.o : 100;
-    $("decAuto").checked = !x.c; if (x.c) $("decC").value = x.c; decOut();
-  }
-  if ($("decK") && window.Decor) {
-    window.Decor.kinds.forEach(function (k) { var o = document.createElement("option"); o.value = k[0]; o.textContent = k[1]; $("decK").appendChild(o); });
-    $("decBox").addEventListener("input", decOut); decOut();
+  function decFill(v) { decItems = (Array.isArray(v) ? v : v ? [v] : []).slice(0, 3).map(function (x) { return Object.assign({}, x); }); decRender(); }
+  if ($("decList") && window.Decor) {
+    $("decAdd").addEventListener("click", function () { decItems.push({ k: "", p: "top", s: 100, o: 100 }); decRender(); });
+    $("decList").addEventListener("input", function (e) {
+      var row = e.target.closest(".dec-row"); if (!row) return; var it = decItems[+row.getAttribute("data-i")], f = e.target.getAttribute("data-f"); if (!it || !f) return;
+      if (f === "auto") { if (e.target.checked) delete it.c; else it.c = row.querySelector('[data-f="c"]').value; }
+      else if (f === "c") { it.c = e.target.value; var au = row.querySelector('[data-f="auto"]'); if (au) au.checked = false; }
+      else { it[f] = (f === "k" || f === "p") ? e.target.value : +e.target.value; var out = e.target.parentNode.querySelector("output"); if (out) out.textContent = e.target.value + (f === "s" || f === "o" ? "%" : ""); }
+      if (f === "k") decRender();
+    });
+    $("decList").addEventListener("click", function (e) { if (!e.target.closest("[data-del]")) return; var row = e.target.closest(".dec-row"); decItems.splice(+row.getAttribute("data-i"), 1); decRender(); schedule(); });
+    decRender();
   }
 
   function collect() {
@@ -182,6 +209,7 @@
     var cs = csCollect(); if (cs) d.cs = cs;
     var ly = layCollect(); if (ly) d.lay = ly;
     var dc = decCollect(); if (dc) d.decor = dc;
+    var sb = secEd && secEd.get(); if (sb) d.sec = sb;
     put("album", $("album").value);
     return d;
   }
@@ -202,7 +230,7 @@
     $("vname").value = v.name || ""; $("vaddr").value = v.address || ""; $("vmap").value = v.map || "";
     $("dress").value = d.dresscode || "";
     $("rsvpUntil").value = d.rsvpUntil || "";
-    $("rsvpWa").value = d.rsvpWhatsapp || ""; layFill(d.lay); decFill(d.decor);
+    $("rsvpWa").value = d.rsvpWhatsapp || ""; layFill(d.lay); decFill(d.decor); if (secEd) secEd.set(d.sec);
     $("music").value = d.music || "";
     $("photos").value = (d.photos || []).join("\n");
     $("cover").value = d.cover || ""; $("coverVideo").value = d.coverVideo || "";
