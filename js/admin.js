@@ -139,6 +139,23 @@
   // WhatsApp номерин тууралоо: 0550... же 550... же +996... → 996550...
   function waNorm(v) { var d = String(v || "").replace(/\D/g, ""); if (d.length === 9) d = "996" + d; else if (d.length === 10 && d.charAt(0) === "0") d = "996" + d.slice(1); return d; }
 
+  // ---------- Жасалгалар ----------
+  function decCollect() {
+    if (!$("decK") || !$("decK").value) return null;
+    var o = { k: $("decK").value, p: $("decP").value, s: +$("decS").value, o: +$("decO").value };
+    if (!$("decAuto").checked) o.c = $("decC").value; return o;
+  }
+  function decOut() { ["decS", "decO"].forEach(function (id) { var el = $(id), out = el && el.parentNode.querySelector("output"); if (out) out.textContent = el.value + "%"; }); }
+  function decFill(x) {
+    if (!$("decK")) return; x = x || {};
+    $("decK").value = x.k || ""; $("decP").value = x.p || "top"; $("decS").value = x.s || 100; $("decO").value = x.o != null ? x.o : 100;
+    $("decAuto").checked = !x.c; if (x.c) $("decC").value = x.c; decOut();
+  }
+  if ($("decK") && window.Decor) {
+    window.Decor.kinds.forEach(function (k) { var o = document.createElement("option"); o.value = k[0]; o.textContent = k[1]; $("decK").appendChild(o); });
+    $("decBox").addEventListener("input", decOut); decOut();
+  }
+
   function collect() {
     var names = [$("name1").value.trim(), $("name2").value.trim()].filter(Boolean);
     var dt = $("date").value;
@@ -164,6 +181,7 @@
     put("video", $("video").value);
     var cs = csCollect(); if (cs) d.cs = cs;
     var ly = layCollect(); if (ly) d.lay = ly;
+    var dc = decCollect(); if (dc) d.decor = dc;
     put("album", $("album").value);
     return d;
   }
@@ -184,7 +202,7 @@
     $("vname").value = v.name || ""; $("vaddr").value = v.address || ""; $("vmap").value = v.map || "";
     $("dress").value = d.dresscode || "";
     $("rsvpUntil").value = d.rsvpUntil || "";
-    $("rsvpWa").value = d.rsvpWhatsapp || ""; layFill(d.lay);
+    $("rsvpWa").value = d.rsvpWhatsapp || ""; layFill(d.lay); decFill(d.decor);
     $("music").value = d.music || "";
     $("photos").value = (d.photos || []).join("\n");
     $("cover").value = d.cover || ""; $("coverVideo").value = d.coverVideo || "";

@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Forum&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=48">
-<link rel="stylesheet" href="css/admin.css?v=48">
+<link rel="stylesheet" href="css/style.css?v=49">
+<link rel="stylesheet" href="css/admin.css?v=49">
 </head>
 <body class="adm gated">
 
@@ -115,7 +115,20 @@
         <label class="chk"><input type="checkbox" id="csOn"> Использовать свой стиль</label>
         <div class="cs-body" id="csBody"><div id="csStyle"></div></div>
       </details>
-      <details class="cs" id="layBox">
+            <details class="cs" id="decBox">
+        <summary>Украшения: орнаменты и цветы</summary>
+        <p class="hint">Добавьте на первый экран приглашения кошкор муйуз, медальон, лавровый венок, розы и другое. Размер, цвет и прозрачность настраиваются.</p>
+        <div class="row2">
+          <label>Украшение <select id="decK"><option value="">Без украшения</option></select></label>
+          <label>Положение <select id="decP"><option value="top">Сверху</option><option value="mid">По центру (фон)</option><option value="bottom">Снизу</option></select></label>
+        </div>
+        <div class="lay-grid">
+          <label>Размер <output></output><input type="range" id="decS" min="30" max="220" step="5" value="100"></label>
+          <label>Прозрачность <output></output><input type="range" id="decO" min="10" max="100" step="5" value="100"></label>
+        </div>
+        <div class="lay-pick"><label>Цвет украшения <input type="color" id="decC" value="#c9a24d"></label><label class="chk"><input type="checkbox" id="decAuto" checked> Цвет дизайна</label></div>
+      </details>
+<details class="cs" id="layBox">
         <summary>Размер и положение текста и фото</summary>
         <p class="hint">Если цифры или имена закрывают лицо на фото, уменьшите их или сдвиньте. Результат сразу виден справа.</p>
         <div class="lay-grid">
@@ -283,15 +296,16 @@
     <div class="lib-list" id="libList"></div>
   </div>
 </div>
-<script src="js/config.js?v=48"></script>
-<script src="js/scenes.js?v=48"></script>
-<script src="js/orders.js?v=48"></script>
-<script src="js/codec.js?v=48"></script>
-<script src="js/photos.js?v=48"></script>
-<script src="js/envedit.js?v=48"></script>
-<script src="js/palette.js?v=48"></script>
-<script src="js/styleedit.js?v=48"></script>
-<script src="js/admin.js?v=48"></script>
-<script src="js/library.js?v=48"></script>
+<script src="js/config.js?v=49"></script>
+<script src="js/scenes.js?v=49"></script>
+<script src="js/orders.js?v=49"></script>
+<script src="js/codec.js?v=49"></script>
+<script src="js/photos.js?v=49"></script>
+<script src="js/decor.js?v=49"></script>
+<script src="js/envedit.js?v=49"></script>
+<script src="js/palette.js?v=49"></script>
+<script src="js/styleedit.js?v=49"></script>
+<script src="js/admin.js?v=49"></script>
+<script src="js/library.js?v=49"></script>
 </body>
 </html>

@@ -561,7 +561,7 @@ body:is([data-theme^="garden"],[data-scn]) .zenv {
 .scene-art { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .scene-art svg { width: 100%; height: 100%; display: block; }
 body[data-scn] .hero { justify-content: flex-start; padding-top: var(--hpt, 16svh); overflow: hidden; }
-body[data-scn] .hero > *:not(.scene-art):not(.hero-photo):not(.corner):not(.garland) { position: relative; z-index: 1; }
+body[data-scn] .hero > *:not(.scene-art):not(.hero-photo):not(.corner):not(.garland):not(.decor) { position: relative; z-index: 1; }
 body[data-scn] .hero .corner { display: none; }
 body[data-scn] .hero .eyebrow, body[data-scn] .hero .names, body[data-scn] .hero .hd-day, body[data-scn] .hero .hd-side, body[data-scn] .hero .hero-sub, body[data-scn] .hero .hero-city, body[data-scn] .hero .hero-age b, body[data-scn] .hero .hero-age span { text-shadow: var(--tsh); }
 body[data-scn="dark"] { background: radial-gradient(70% 40% at 50% 0%, color-mix(in srgb, var(--accent) 14%, var(--bg)), var(--bg)); background-attachment: fixed; }
@@ -648,3 +648,18 @@ body[data-scn] .hero .hero-sub, body[data-scn] .hero .hero-city, body[data-scn] 
 .hero.tc-ov .hd-day, .hero.tc-ov .hero-age b { color: var(--lay-tc) !important; -webkit-text-fill-color: var(--lay-tc) !important; background: none !important; }
 .hero.td-ov .hd-day, .hero.td-ov .hero-age b { color: var(--lay-td) !important; -webkit-text-fill-color: var(--lay-td) !important; background: none !important; }
 .hero.sh-ov .eyebrow, .hero.sh-ov .names, .hero.sh-ov .hero-sub, .hero.sh-ov .hero-city, .hero.sh-ov .hd-day, .hero.sh-ov .hd-side, .hero.sh-ov .hero-age b, .hero.sh-ov .hero-age span { text-shadow: var(--tsh-ov) !important; filter: none !important; }
+
+/* Жасалгалар (decor) */
+.decor { position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none; display: flex; justify-content: center; color: var(--accent); opacity: var(--dop, 1); }
+.decor svg { display: block; width: calc(min(60vw, 300px) * var(--dsz, 1)); height: auto; max-width: 100%; }
+.decor-top { top: 5svh; } .decor-bottom { bottom: 5svh; } .decor-mid { top: 50%; transform: translateY(-50%); }
+.decor-mid svg { opacity: .35; }
+.decor-art.k-medal svg { width: calc(min(30vw, 130px) * var(--dsz, 1)); }
+.decor-art.k-medal.decor-top { top: 3svh; }
+.decor-mid.k-divider svg { opacity: .55; }
+.decor-art.k-divider svg, .decor-art.k-horns svg { width: calc(min(70vw, 340px) * var(--dsz, 1)); }
+.decor-flora { color: inherit; } .decor-flora svg { width: calc(100% * var(--dsz, 1)); max-width: none; }
+.decor-flora.decor-bottom svg { transform: scaleY(-1); }
+.decor-corners { inset: 0; display: block; } .decor-corners .dc { position: absolute; width: calc(54px * var(--dsz, 1)); } .decor-corners .dc svg { width: 100%; }
+.decor-corners .tl { top: 14px; left: 14px; } .decor-corners .tr { top: 14px; right: 14px; transform: scaleX(-1); } .decor-corners .bl { bottom: 14px; left: 14px; transform: scaleY(-1); } .decor-corners .br { bottom: 14px; right: 14px; transform: scale(-1, -1); }
+body[data-scn] .hero > .decor { position: absolute; }

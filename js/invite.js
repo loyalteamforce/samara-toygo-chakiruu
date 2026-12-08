@@ -245,6 +245,7 @@
       '<article class="invite">' +
       '<section class="hero' + ((safeUrl(d.cover) || cvUrl(d.coverVideo)) ? " has-cover" : "") + (cvUrl(d.coverVideo) ? " has-cvideo" : "") + layClass(d.lay) + '"' + layStyle(d.lay) + '>' + (cvUrl(d.coverVideo) ? '<div class="hero-photo"><video src="' + esc(cvUrl(d.coverVideo)) + '" autoplay muted loop playsinline preload="auto"></video></div>' : safeUrl(d.cover) ? '<div class="hero-photo"></div>' : "") +
         (isScn && !safeUrl(d.cover) && !cvUrl(d.coverVideo) ? '<div class="scene-art">' + window.Scenes.hero(theme) + "</div>" : "") +
+        (window.Decor ? window.Decor.html(d.decor) : "") +
         (isGarden ? '<div class="garland top">' + window.Botanic.garland(390, 150, gpal, 7, false) + "</div>" : "") +
         '<span class="corner tl">' + O.corner + '</span><span class="corner tr">' + O.corner + "</span>" +
         '<div class="hero-body">' +

@@ -538,7 +538,13 @@
   var ready = Promise.race([fetchTemplates(), new Promise(function (res) { setTimeout(res, 2000); })]).then(function () { flush(); });
 
   window.SCENE_THEMES = T;
+  var FLORA = { "roses-red": ROSE_RED, "roses-white": ROSE_WHITE, "roses-bordo": ROSE_BORD, "roses-blush": ROSE_BLUSH, "peony": PEONY, "hydrangea": HYD_BLUE };
+  function floraSvg(kind, seed) {
+    var fl = FLORA[kind]; if (!fl) return "";
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 190" preserveAspectRatio="xMidYMin meet" aria-hidden="true">' + corners(fl, rng((seed || 5) * 7919), 0.95, -6) + "</svg>";
+  }
   window.Scenes = {
+    floraSvg: floraSvg, floraKinds: Object.keys(FLORA),
     cleanEnv: cleanEnv, okUrl: okUrl,
     themes: T, list: list, ready: ready, fonts: FONT_OK, builtin: BUILTIN, colorSlots: colorSlots, register: register, flush: flush,
     has: function (id) { return !!T[id]; },
