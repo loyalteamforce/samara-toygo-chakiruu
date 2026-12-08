@@ -81,10 +81,12 @@
       cd: v("--c-date"), bg: v("--bg"), bg2: v("--bg2"), ink: v("--ink"), muted: v("--muted"), accent: v("--accent"),
       fn: v("--f-names"), fh: v("--f-head"), fb: v("--f-body"), ns: v("--names-style") || "normal", k: parseFloat(v("--names-k")) || 1
     };
+    var hxr = /^#[0-9a-f]{6}$/i;
     // Өз сүрөтүңүз фон болсо: тексттер ак түскө өтөт
     var coverUrl = safeUrl(d.cover), coverImg = null;
     var cvU = (window.Scenes && window.Scenes.okUrl(String(d.coverVideo || ""))) ? String(d.coverVideo) : "";
     if (coverUrl || cvU) { T.ink = "#ffffff"; T.muted = "rgba(255,255,255,.82)"; T.accent = "#f1dba6"; }
+    (function () { var hx = /^#[0-9a-f]{6}$/i; if (hx.test(LAY.tc || "")) { T.ink = LAY.tc; T.muted = LAY.tc; T.cd = hx.test(LAY.td || "") ? LAY.td : LAY.tc; } else if (hx.test(LAY.td || "")) T.cd = LAY.td; })();
     function loadImg(url) {
       return new Promise(function (res) {
         if (!url) return res(null);

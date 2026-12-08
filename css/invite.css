@@ -642,3 +642,9 @@ body[data-scn] .hero .hero-sub, body[data-scn] .hero .hero-city, body[data-scn] 
 
 .hero-photo video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--cpos, 50% 50%); transform: scale(var(--czoom, 1)); transform-origin: var(--cpos, 50% 50%); pointer-events: none; }
 .hero.has-cvideo .hero-photo::before { display: none; }
+
+/* Тексттин түсүн жана көлөкөсүн өзгөртүү (каалаган дизайн) */
+.hero.tc-ov .eyebrow, .hero.tc-ov .names, .hero.tc-ov .names .amp, .hero.tc-ov .hero-sub, .hero.tc-ov .hero-city, .hero.tc-ov .hd-side, .hero.tc-ov .hero-age span,
+.hero.tc-ov .hd-day, .hero.tc-ov .hero-age b { color: var(--lay-tc) !important; -webkit-text-fill-color: var(--lay-tc) !important; background: none !important; }
+.hero.td-ov .hd-day, .hero.td-ov .hero-age b { color: var(--lay-td) !important; -webkit-text-fill-color: var(--lay-td) !important; background: none !important; }
+.hero.sh-ov .eyebrow, .hero.sh-ov .names, .hero.sh-ov .hero-sub, .hero.sh-ov .hero-city, .hero.sh-ov .hd-day, .hero.sh-ov .hd-side, .hero.sh-ov .hero-age b, .hero.sh-ov .hero-age span { text-shadow: var(--tsh-ov) !important; filter: none !important; }

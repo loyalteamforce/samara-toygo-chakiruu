@@ -18,9 +18,10 @@
       '<div class="sy-p" data-p="video" hidden><div class="ee-up" data-up="bgVideo"><span class="ee-t">Видео для фона (mp4 или webm, до 20 МБ, лучше 5–15 секунд). Играет без звука по кругу.</span><div class="ee-row"><label class="btn btn-sm btn-ghost">Загрузить видео<input type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.mov,.webm" hidden></label><button type="button" class="btn btn-sm btn-ghost ee-x" hidden>Убрать</button><video class="ee-th" muted playsinline preload="metadata" hidden></video></div><small class="ee-st"></small></div></div>' +
       '<div class="sy-p" data-p="dim" hidden><label>Затемнение фона <input type="range" min="0" max="85" step="5" data-s="bgDim" value="30"></label></div>' +
       '<p class="cs-t">Цвет текста</p>' +
-      '<div class="sy-presets"><button type="button" class="chip" data-preset="#ffffff">Весь текст белый</button><button type="button" class="chip" data-preset="#1a1a1a">Весь текст чёрный</button><button type="button" class="chip" data-preset="#e8c56a">Весь текст золотой</button></div>' +
+      '<div class="sy-targets" data-s="targets"><button type="button" class="chip on" data-tg="all">Весь текст</button><button type="button" class="chip" data-tg="ink">Имена</button><button type="button" class="chip" data-tg="td">Дата и цифры</button><button type="button" class="chip" data-tg="ts">Надписи</button></div>' +
+      '<div class="sy-dots" data-s="dots">' + (window.TEXT_PALETTE || []).map(function (c) { return '<button type="button" class="dot" data-preset="' + c[0] + '" title="' + c[1] + '" style="background:' + c[0] + '"></button>'; }).join("") + '</div>' +
       '<div class="pal" data-s="tpal"></div>' +
-      '<label>Тень под текстом <select data-s="tsh"><option value="">Автоматически</option><option value="none">Без тени</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label>' +
+      '<p class="cs-t">Тень под текстом</p><div class="sy-targets" data-s="tshc"><button type="button" class="chip on" data-sh="">Авто</button><button type="button" class="chip" data-sh="none">Без тени</button><button type="button" class="chip" data-sh="light">Светлая</button><button type="button" class="chip" data-sh="dark">Тёмная</button></div><input type="hidden" data-s="tsh" value="">' +
       '<p class="cs-t">Цвета</p><div class="pal" data-s="pal"></div>' +
       '<details class="sy-env"><summary>Конверт: форма, узор, мөөр, фото</summary><div data-s="envHost"></div></details>';
     var q = function (k) { return el.querySelector('[data-s="' + k + '"]'); };
@@ -50,9 +51,17 @@
     }
     function mode() { var r = q("bgMode").querySelector("input:checked"); return r ? r.value : "scene"; }
     function showImg() { var box = el.querySelector('[data-up="bgImg"]'), im = box.querySelector(".ee-th"), x = box.querySelector(".ee-x"); im.hidden = !bgImg; x.hidden = !bgImg; if (bgImg) im.src = bgImg; }
+    var target = "all";
     el.addEventListener("click", function (e) {
+      var tg = e.target.closest("[data-tg]");
+      if (tg) { target = tg.getAttribute("data-tg"); Array.prototype.forEach.call(q("targets").children, function (c) { c.classList.toggle("on", c === tg); }); return; }
+      var sh = e.target.closest("[data-sh]");
+      if (sh) { q("tsh").value = sh.getAttribute("data-sh"); Array.prototype.forEach.call(q("tshc").children, function (c) { c.classList.toggle("on", c === sh); }); fire(); return; }
       var b = e.target.closest("[data-preset]"); if (!b) return; var v = b.getAttribute("data-preset");
-      swatches.ink.value = v; swatches.td.value = v; swatches.ts.value = v; touched.td = true; touched.ts = true; fire();
+      if (target === "all" || target === "ink") swatches.ink.value = v;
+      if (target === "all" || target === "td") { swatches.td.value = v; touched.td = true; }
+      if (target === "all" || target === "ts") { swatches.ts.value = v; touched.ts = true; }
+      fire();
     });
     el.addEventListener("input", function (e) {
       if (e.target.matches('[data-c="td"]')) touched.td = true; if (e.target.matches('[data-c="ts"]')) touched.ts = true; if (e.target.matches('input[type="file"]')) return; if (e.target.closest(".sy-env") && !e.target.matches("[data-c]")) return; if (e.target.matches('[data-k="paper"],[data-k="lining"],[data-k="seal"],[data-k="tassel"]')) envDirty = true; fire(); });
@@ -75,11 +84,12 @@
     });
     vBox.querySelector(".ee-x").addEventListener("click", function () { bgVideo = ""; showVid(); fire(); });
 
+    function syncSh() { var v = q("tsh").value; Array.prototype.forEach.call(q("tshc").children, function (c) { c.classList.toggle("on", c.getAttribute("data-sh") === v); }); }
     function setDefaults(t) {
       theme0 = t;
       q("font").value = t.font; q("ital").checked = !!t.ital; q("upper").checked = !!t.upper; q("grad").checked = false; q("bgDim").value = 30;
       q("bgMode").querySelector('input[value="scene"]').checked = true; bgImg = ""; showImg();
-      swatches.bg.value = t.bg; swatches.bg2.value = t.bg; swatches.ink.value = t.ink; swatches.accent.value = t.accent; swatches.td.value = t.accent; swatches.ts.value = t.accent; touched = {}; q("tsh").value = ""; bgVideo = ""; showVid();
+      swatches.bg.value = t.bg; swatches.bg2.value = t.bg; swatches.ink.value = t.ink; swatches.accent.value = t.accent; swatches.td.value = t.accent; swatches.ts.value = t.accent; touched = {}; q("tsh").value = ""; syncSh(); bgVideo = ""; showVid();
       envDirty = false; ee.set(null, { paper: t.bg, lining: t.accent, seal: t.accent, tassel: t.accent });
       slots.forEach(function (s, i) { swatches["s" + i].value = s.val; });
       vis();
@@ -95,7 +105,7 @@
         if (/^#[0-9a-f]{6}$/i.test(cfg.accent || "")) swatches.accent.value = cfg.accent;
         if (/^#[0-9a-f]{6}$/i.test(cfg.td || "")) { swatches.td.value = cfg.td; touched.td = true; }
         if (/^#[0-9a-f]{6}$/i.test(cfg.ts || "")) { swatches.ts.value = cfg.ts; touched.ts = true; }
-        q("tsh").value = cfg.tsh || "";
+        q("tsh").value = cfg.tsh || ""; syncSh();
         if (cfg.bgVideo) { bgVideo = cfg.bgVideo; showVid(); }
         var m = ["color", "photo", "video"].indexOf(cfg.bgMode) > -1 ? cfg.bgMode : "scene";
         q("bgMode").querySelector('input[value="' + m + '"]').checked = true;

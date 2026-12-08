@@ -121,8 +121,19 @@
   // ---------- Өлчөм жана жайгашуу ----------
   var LAY = [["layN", "n", 100], ["layD", "d", 100], ["layY", "y", 0], ["layZ", "z", 100], ["layFx", "fx", 50], ["layFy", "fy", 50], ["layDim", "dim", 100]];
   function layOut() { LAY.forEach(function (r) { var el = $(r[0]); if (!el) return; var o = el.parentNode.querySelector("output"); if (o) o.textContent = el.value + (r[1] === "y" ? "" : "%"); }); }
-  function layCollect() { var o = {}; LAY.forEach(function (r) { var el = $(r[0]); if (el && +el.value !== r[2]) o[r[1]] = +el.value; }); return Object.keys(o).length ? o : null; }
-  function layFill(l) { l = l || {}; LAY.forEach(function (r) { var el = $(r[0]); if (el) el.value = l[r[1]] != null ? l[r[1]] : r[2]; }); layOut(); }
+  var layTc = "", layTd = "", laySh = "", layTarget = "tc";
+  function layCollect() { var o = {}; if (layTc) o.tc = layTc; if (layTd) o.td = layTd; if (laySh) o.sh = laySh; LAY.forEach(function (r) { var el = $(r[0]); if (el && +el.value !== r[2]) o[r[1]] = +el.value; }); return Object.keys(o).length ? o : null; }
+  function layFill(l) { l = l || {}; layTc = /^#[0-9a-f]{6}$/i.test(l.tc || "") ? l.tc : ""; layTd = /^#[0-9a-f]{6}$/i.test(l.td || "") ? l.td : ""; laySh = ["none", "light", "dark"].indexOf(l.sh) > -1 ? l.sh : ""; layShSync(); LAY.forEach(function (r) { var el = $(r[0]); if (el) el.value = l[r[1]] != null ? l[r[1]] : r[2]; }); layOut(); }
+  function layShSync() { var b = $("layShadow"); if (!b) return; Array.prototype.forEach.call(b.children, function (c) { c.classList.toggle("on", c.getAttribute("data-lsh") === laySh); }); }
+  if ($("layDots") && window.TEXT_PALETTE) {
+    $("layDots").innerHTML = window.TEXT_PALETTE.map(function (c) { return '<button type="button" class="dot" data-col="' + c[0] + '" title="' + c[1] + '" style="background:' + c[0] + '"></button>'; }).join("");
+    function setCol(v) { if (layTarget === "tc") layTc = v; else layTd = v; schedule(); }
+    $("layDots").addEventListener("click", function (e) { var b = e.target.closest("[data-col]"); if (!b) return; $("layPick").value = b.getAttribute("data-col"); setCol(b.getAttribute("data-col")); });
+    $("layPick").addEventListener("input", function () { setCol(this.value); });
+    $("layTargets").addEventListener("click", function (e) { var b = e.target.closest("[data-lt]"); if (!b) return; layTarget = b.getAttribute("data-lt"); Array.prototype.forEach.call(this.children, function (c) { c.classList.toggle("on", c === b); }); });
+    $("layColorReset").addEventListener("click", function () { layTc = ""; layTd = ""; schedule(); toast("Цвета дизайна возвращены"); });
+    $("layShadow").addEventListener("click", function (e) { var b = e.target.closest("[data-lsh]"); if (!b) return; laySh = b.getAttribute("data-lsh"); layShSync(); schedule(); });
+  }
   if ($("layBox")) { $("layBox").addEventListener("input", layOut); $("layReset").addEventListener("click", function () { layFill(null); schedule(); }); layOut(); }
 
   // WhatsApp номерин тууралоо: 0550... же 550... же +996... → 996550...

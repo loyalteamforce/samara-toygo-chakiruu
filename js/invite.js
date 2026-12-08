@@ -169,11 +169,13 @@
       '<p class="env-hint">' + esc(E.hint || t.open) + "</p></div>";
   }
 
+  function layClass(L) { L = L || {}; var hx = /^#[0-9a-f]{6}$/i; return (hx.test(L.tc || "") ? " tc-ov" : "") + (hx.test(L.td || "") ? " td-ov" : "") + ({ none: 1, light: 1, dark: 1 }[L.sh] ? " sh-ov" : ""); }
   function layStyle(L) {
     L = L || {}; function num(v, def, lo, hi) { v = +v; return isFinite(v) && v >= lo && v <= hi ? v : def; }
     var n = num(L.n, 100, 40, 160), dd = num(L.d, 100, 30, 160), y = num(L.y, 0, -50, 50), z = num(L.z, 100, 100, 300), fx = num(L.fx, 50, 0, 100), fy = num(L.fy, 50, 0, 100), dim = num(L.dim, 100, 0, 150);
-    if (n === 100 && dd === 100 && y === 0 && z === 100 && fx === 50 && fy === 50 && dim === 100) return "";
-    return ' style="--lay-n:' + n / 100 + ";--lay-d:" + dd / 100 + ";--lay-y:" + y + ";--czoom:" + z / 100 + ";--cpos:" + fx + "% " + fy + "%;--cdim:" + dim / 100 + '"';
+    var hx = /^#[0-9a-f]{6}$/i, tc = hx.test(L.tc || "") ? L.tc : "", td = hx.test(L.td || "") ? L.td : "", sh = { none: "none", light: "0 1px 14px rgba(255,255,255,.75)", dark: "0 2px 16px rgba(0,0,0,.6)" }[L.sh] || "";
+    if (n === 100 && dd === 100 && y === 0 && z === 100 && fx === 50 && fy === 50 && dim === 100 && !tc && !td && !sh) return "";
+    return ' style="' + (tc ? '--lay-tc:' + tc + ';' : '') + (td ? '--lay-td:' + td + ';' : '') + (sh ? '--tsh-ov:' + sh + ';' : '') + '--lay-n:' + n / 100 + ";--lay-d:" + dd / 100 + ";--lay-y:" + y + ";--czoom:" + z / 100 + ";--cpos:" + fx + "% " + fy + "%;--cdim:" + dim / 100 + '"';
   }
 
   function render(d) {
@@ -241,7 +243,7 @@
     // ---------- Башкы бөлүк ----------
     html +=
       '<article class="invite">' +
-      '<section class="hero' + ((safeUrl(d.cover) || cvUrl(d.coverVideo)) ? " has-cover" : "") + (cvUrl(d.coverVideo) ? " has-cvideo" : "") + '"' + layStyle(d.lay) + '>' + (cvUrl(d.coverVideo) ? '<div class="hero-photo"><video src="' + esc(cvUrl(d.coverVideo)) + '" autoplay muted loop playsinline preload="auto"></video></div>' : safeUrl(d.cover) ? '<div class="hero-photo"></div>' : "") +
+      '<section class="hero' + ((safeUrl(d.cover) || cvUrl(d.coverVideo)) ? " has-cover" : "") + (cvUrl(d.coverVideo) ? " has-cvideo" : "") + layClass(d.lay) + '"' + layStyle(d.lay) + '>' + (cvUrl(d.coverVideo) ? '<div class="hero-photo"><video src="' + esc(cvUrl(d.coverVideo)) + '" autoplay muted loop playsinline preload="auto"></video></div>' : safeUrl(d.cover) ? '<div class="hero-photo"></div>' : "") +
         (isScn && !safeUrl(d.cover) && !cvUrl(d.coverVideo) ? '<div class="scene-art">' + window.Scenes.hero(theme) + "</div>" : "") +
         (isGarden ? '<div class="garland top">' + window.Botanic.garland(390, 150, gpal, 7, false) + "</div>" : "") +
         '<span class="corner tl">' + O.corner + '</span><span class="corner tr">' + O.corner + "</span>" +
