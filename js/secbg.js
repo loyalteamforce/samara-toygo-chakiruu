@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var HEX = /^#[0-9a-f]{6}$/i;
-  var SECS = [["all", "Все секции"], ["text", "Приглашение (текст)"], ["calendar", "Календарь"], ["countdown", "Отсчёт до тоя"], ["program", "Программа"], ["venue", "Место проведения"], ["gallery", "Фотографии"], ["rsvp", "Ответы гостей"], ["finale", "Финал"]];
+  var SECS = [["page", "Вся страница (фон за карточками)"], ["all", "Все секции"], ["text", "Приглашение (текст)"], ["calendar", "Календарь"], ["countdown", "Отсчёт до тоя"], ["program", "Программа"], ["venue", "Место проведения"], ["gallery", "Фотографии"], ["rsvp", "Ответы гостей"], ["finale", "Финал"]];
   function lum(h) { var n = parseInt(String(h).slice(1), 16); return (0.2126 * (n >> 16 & 255) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255)) / 255; }
   function okUrl(u) { return !!(window.Scenes && window.Scenes.okUrl(u)); }
 
@@ -19,6 +19,9 @@
   }
   function apply(root, sec) {
     if (!sec || typeof sec !== "object") return;
+    var pg = style(sec.page);
+    if (pg && !document.querySelector(".page-bg")) { var pb = document.createElement("div"); pb.className = "page-bg"; pb.style.background = pg.bg; document.body.insertBefore(pb, document.body.firstChild); document.body.classList.add("has-pagebg"); }
+    if (sec.card != null && +sec.card >= 20 && +sec.card < 100) { document.body.style.setProperty("--card-a", String(+sec.card / 100)); document.body.classList.add("glass-cards"); }
     Array.prototype.forEach.call(root.querySelectorAll("[data-sec]"), function (el) {
       var key = el.getAttribute("data-sec"), st = style(sec[key]) || style(sec.all); if (!st) return;
       el.style.background = st.bg; el.style.backgroundColor = /^#/.test(st.bg) ? st.bg : ""; el.classList.add("has-secbg");
@@ -30,7 +33,7 @@
 
   // Конструктордогу UI
   function mount(el, onChange) {
-    var P = window.Photos, state = {}, cur = "all", RID = "sb" + Math.random().toString(36).slice(2, 6);
+    var P = window.Photos, state = {}, cur = "page", RID = "sb" + Math.random().toString(36).slice(2, 6);
     el.innerHTML =
       '<label>Какой раздел<select data-s="sec">' + SECS.map(function (s) { return '<option value="' + s[0] + '">' + s[1] + "</option>"; }).join("") + "</select></label>" +
       '<div class="seg sy-seg sb-seg" data-s="mode"><label><input type="radio" name="' + RID + '" value="" checked><span>Без фона</span></label><label><input type="radio" name="' + RID + '" value="color"><span>Цвет</span></label><label><input type="radio" name="' + RID + '" value="grad"><span>Градиент</span></label><label><input type="radio" name="' + RID + '" value="photo"><span>Фото</span></label></div>' +
@@ -39,6 +42,7 @@
         '<label data-grad>Угол градиента <output></output><input type="range" min="0" max="360" step="15" data-s="a" value="180"></label></div>' +
       '<div class="sb-p" data-p="photo"><div class="ee-up"><span class="ee-t">Фото для фона раздела</span><div class="ee-row"><label class="btn btn-sm btn-ghost">Загрузить фото<input type="file" accept="image/*" hidden></label><button type="button" class="btn btn-sm btn-ghost ee-x" hidden>Убрать</button><img class="ee-th" alt="" hidden></div><small class="ee-st"></small></div>' +
         '<label>Затемнение фото <output></output><input type="range" min="0" max="90" step="5" data-s="dim" value="35"></label></div>' +
+      '<label>Прозрачность карточек <output></output><input type="range" min="20" max="100" step="5" data-s="card" value="100"></label>' +
       '<p class="hint" data-s="info"></p><button type="button" class="btn btn-sm btn-ghost" data-s="clear">Убрать все фоны разделов</button>';
     var q = function (k) { return el.querySelector('[data-s="' + k + '"]'); };
     function fire() { if (onChange) onChange(); }
@@ -58,6 +62,7 @@
       var n = Object.keys(state).filter(function (k) { return state[k] && state[k].m; }); q("info").textContent = n.length ? "Настроено: " + n.map(function (k) { return (SECS.filter(function (s) { return s[0] === k; })[0] || [0, k])[1]; }).join(", ") : "Фоны разделов не заданы.";
     }
     function save() {
+      var cv = +q("card").value; if (cv < 100) state.card = cv; else delete state.card;
       var m = (q("mode").querySelector("input:checked") || {}).value || "";
       if (!m) { delete state[cur]; return; }
       var o = { m: m };
@@ -79,8 +84,8 @@
     q("clear").addEventListener("click", function () { state = {}; load(); fire(); });
     load();
     return {
-      get: function () { var o = {}; Object.keys(state).forEach(function (k) { var s = state[k]; if (s && s.m && !(s.m === "photo" && !s.img)) o[k] = s; }); return Object.keys(o).length ? o : null; },
-      set: function (sec) { state = {}; if (sec && typeof sec === "object") Object.keys(sec).forEach(function (k) { if (sec[k] && sec[k].m) state[k] = Object.assign({}, sec[k]); }); cur = "all"; q("sec").value = "all"; load(); }
+      get: function () { var o = {}; Object.keys(state).forEach(function (k) { var s = state[k]; if (k === "card") { if (+s < 100) o.card = +s; return; } if (s && s.m && !(s.m === "photo" && !s.img)) o[k] = s; }); return Object.keys(o).length ? o : null; },
+      set: function (sec) { state = {}; if (sec && typeof sec === "object") Object.keys(sec).forEach(function (k) { if (k === "card") { state.card = +sec.card; return; } if (sec[k] && sec[k].m) state[k] = Object.assign({}, sec[k]); }); cur = "page"; q("sec").value = "page"; q("card").value = state.card != null ? state.card : 100; load(); }
     };
   }
   window.SecBg = { mount: mount, apply: apply, SECS: SECS };

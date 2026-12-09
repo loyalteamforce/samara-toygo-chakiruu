@@ -139,6 +139,16 @@
   // WhatsApp номерин тууралоо: 0550... же 550... же +996... → 996550...
   function waNorm(v) { var d = String(v || "").replace(/\D/g, ""); if (d.length === 9) d = "996" + d; else if (d.length === 10 && d.charAt(0) === "0") d = "996" + d.slice(1); return d; }
 
+  // ---------- Эффекттер ----------
+  function fxCollect() {
+    if (!$("fxSp")) return null; var o = {};
+    if ($("fxSp").checked) o.sp = 1; if ($("fxPt").value) o.pt = $("fxPt").value; if ($("fxSh").checked) o.sh = 1;
+    if (!Object.keys(o).length) return null; if (+$("fxN").value !== 100) o.n = +$("fxN").value; return o;
+  }
+  function fxOut() { var el = $("fxN"), out = el && el.parentNode.querySelector("output"); if (out) out.textContent = el.value + "%"; }
+  function fxFill(x) { if (!$("fxSp")) return; x = x || {}; $("fxSp").checked = !!x.sp; $("fxPt").value = x.pt || ""; $("fxSh").checked = !!x.sh; $("fxN").value = x.n || 100; fxOut(); }
+  if ($("fxBox")) { $("fxBox").addEventListener("input", fxOut); fxOut(); }
+
   var secEd = $("secEd") && window.SecBg ? window.SecBg.mount($("secEd"), function () { schedule(); }) : null;
 
   // ---------- Жасалгалар (3 чейин) ----------
@@ -212,6 +222,7 @@
     var ly = layCollect(); if (ly) d.lay = ly;
     var dc = decCollect(); if (dc) d.decor = dc;
     var sb = secEd && secEd.get(); if (sb) d.sec = sb;
+    var fxo = fxCollect(); if (fxo) d.fx = fxo;
     put("album", $("album").value);
     return d;
   }
@@ -232,7 +243,7 @@
     $("vname").value = v.name || ""; $("vaddr").value = v.address || ""; $("vmap").value = v.map || "";
     $("dress").value = d.dresscode || "";
     $("rsvpUntil").value = d.rsvpUntil || "";
-    $("rsvpWa").value = d.rsvpWhatsapp || ""; layFill(d.lay); decFill(d.decor); if (secEd) secEd.set(d.sec);
+    $("rsvpWa").value = d.rsvpWhatsapp || ""; layFill(d.lay); decFill(d.decor); if (secEd) secEd.set(d.sec); fxFill(d.fx);
     $("music").value = d.music || "";
     $("photos").value = (d.photos || []).join("\n");
     $("cover").value = d.cover || ""; $("coverVideo").value = d.coverVideo || "";
@@ -385,7 +396,7 @@
     var d = collect();
     if (!window.__editing) { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch (e) {} }
     var ok = d.names.length && d.date;
-    ["btnCopy", "btnOpen", "btnVCopy", "btnVOpen"].forEach(function (id) { $(id).disabled = !ok; });
+    ["btnCopy", "btnOpen", "btnVCopy", "btnVOpen", "btnQr"].forEach(function (id) { if ($(id)) $(id).disabled = !ok; });
     $("btnWa").setAttribute("aria-disabled", ok ? "false" : "true");
     $("phoneWrap").classList.toggle("has", !!ok);
     (function () {
@@ -432,6 +443,7 @@
     var b = e.target.closest(".th"); if (b) { setTheme(b.getAttribute("data-theme")); schedule(); }
   });
   $("btnCopy").addEventListener("click", function () { if (currentLink) copy(currentLink); });
+  if ($("btnQr")) $("btnQr").addEventListener("click", function () { if (currentLink && currentLink.length > 900) { toast("Для QR сначала создайте короткую ссылку"); return; } if (currentLink && window.QR) window.QR.open(currentLink, shortCode ? "QR-код короткой ссылки" : "QR-код приглашения"); });
   $("btnOpen").addEventListener("click", function () { if (currentLink) window.open(currentLink, "_blank", "noopener"); });
   $("btnVCopy").addEventListener("click", function () { if (videoLink) copy(videoLink); });
   $("btnVOpen").addEventListener("click", function () { if (videoLink) window.open(videoLink, "_blank", "noopener"); });

@@ -681,3 +681,19 @@ body[data-scn] .hero > .decor { position: absolute; }
 .block > .decor-mid, .finale > .decor-mid { top: 50%; bottom: auto; transform: translate(var(--dx, 0), calc(-50% + var(--dy, 0))); }
 .block > .decor-corners, .finale > .decor-corners { inset: 0; top: 0; bottom: 0; transform: none; }
 .block > .decor svg, .block > .decor .dimg { max-width: 100%; }
+
+/* Бүт бет үчүн фон жана айнек карточкалар */
+.page-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+body.has-pagebg, body.has-pagebg .invite { background: transparent !important; }
+body.glass-cards .block, body.glass-cards .agency { background: color-mix(in srgb, var(--bg2, #fff) calc(var(--card-a, 1) * 100%), transparent) !important; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+/* Эффекттер */
+.fx-layer { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.fx-sp { position: absolute; width: var(--s); height: var(--s); background: var(--c, #f2cf7a); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0; filter: drop-shadow(0 0 4px var(--c, #f2cf7a)); animation: fxTw var(--d) ease-in-out var(--dl) infinite; }
+@keyframes fxTw { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 50% { opacity: .95; transform: scale(1) rotate(45deg); } }
+.fx-pt { position: absolute; top: -6%; width: var(--w); height: calc(var(--w) * 1.35); background: var(--c); border-radius: 80% 0 80% 0; opacity: .85; animation: fxFall var(--d) linear var(--dl) infinite; }
+@keyframes fxFall { 0% { transform: translate3d(0, -8vh, 0) rotate(0); opacity: 0; } 10% { opacity: .9; } 100% { transform: translate3d(var(--dr), 112vh, 0) rotate(520deg); opacity: .8; } }
+.hero.fx-shimmer .names { background: linear-gradient(100deg, var(--ink) 38%, color-mix(in srgb, var(--ink) 25%, #fff) 50%, var(--ink) 62%) 0 0 / 260% 100% no-repeat; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: fxShim 3.8s ease-in-out infinite; }
+.hero.fx-shimmer .names .amp { -webkit-text-fill-color: var(--accent); }
+@keyframes fxShim { 0% { background-position: 130% 0; } 60%, 100% { background-position: -30% 0; } }
+@media (prefers-reduced-motion: reduce) { .hero.fx-shimmer .names { animation: none; } }

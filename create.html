@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Forum&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=55">
-<link rel="stylesheet" href="css/admin.css?v=55">
+<link rel="stylesheet" href="css/style.css?v=56">
+<link rel="stylesheet" href="css/admin.css?v=56">
 </head>
 <body class="adm" data-mode="public">
 
@@ -123,8 +123,16 @@
         <label class="chk"><input type="checkbox" id="csOn"> Использовать свой стиль</label>
         <div class="cs-body" id="csBody"><div id="csStyle"></div></div>
       </details>
-                        <details class="cs" id="secBox">
-        <summary>Фон разделов: цвет, градиент, фото</summary>
+                              <details class="cs" id="fxBox">
+        <summary>Эффекты: искры, падающие лепестки, блеск имён</summary>
+        <p class="hint">Лёгкая анимация поверх приглашения. На телефонах с включённым «уменьшением движения» эффекты не показываются.</p>
+        <label class="chk"><input type="checkbox" id="fxSp"> Золотые искры</label>
+        <label>Падающие лепестки <select id="fxPt"><option value="">Нет</option><option value="rose">Розовые</option><option value="gold">Золотые</option><option value="white">Белые</option><option value="blue">Голубые</option></select></label>
+        <label class="chk"><input type="checkbox" id="fxSh"> Блеск на именах</label>
+        <label>Количество <output></output><input type="range" id="fxN" min="40" max="200" step="10" value="100"></label>
+      </details>
+<details class="cs" id="secBox">
+        <summary>Фон страницы и разделов: цвет, градиент, фото</summary>
         <p class="hint">Для каждого раздела приглашения (текст, календарь, программа, место, ответы, финал) можно задать свой фон. «Все секции» применяется ко всем, где нет своего.</p>
         <div id="secEd"></div>
       </details>
@@ -254,6 +262,7 @@
       <div class="out-btns">
         <button type="button" class="btn btn-sm btn-solid" id="btnCopy" disabled>Скопировать</button>
         <button type="button" class="btn btn-sm btn-ghost" id="btnOpen" disabled>Открыть</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="btnQr" disabled>QR-код</button>
         <a class="btn btn-sm btn-ghost" id="btnWa" target="_blank" rel="noopener" aria-disabled="true">WhatsApp</a>
       </div>
       <p class="hint" id="linkInfo"></p>
@@ -295,18 +304,20 @@
     <div class="lib-list" id="libList"></div>
   </div>
 </div>
-<script src="js/config.js?v=55"></script>
-<script src="js/scenes.js?v=55"></script>
-<script src="js/orders.js?v=55"></script>
-<script src="js/codec.js?v=55"></script>
-<script src="js/photos.js?v=55"></script>
-<script src="js/decor-assets.js?v=55"></script>
-<script src="js/secbg.js?v=55"></script>
-<script src="js/decor.js?v=55"></script>
-<script src="js/envedit.js?v=55"></script>
-<script src="js/palette.js?v=55"></script>
-<script src="js/styleedit.js?v=55"></script>
-<script src="js/admin.js?v=55"></script>
-<script src="js/library.js?v=55"></script>
+<script src="js/config.js?v=56"></script>
+<script src="js/scenes.js?v=56"></script>
+<script src="js/orders.js?v=56"></script>
+<script src="js/codec.js?v=56"></script>
+<script src="js/photos.js?v=56"></script>
+<script src="js/decor-assets.js?v=56"></script>
+<script src="js/secbg.js?v=56"></script>
+<script src="js/decor.js?v=56"></script>
+<script src="js/qrcode.js?v=56"></script>
+<script src="js/qr.js?v=56"></script>
+<script src="js/envedit.js?v=56"></script>
+<script src="js/palette.js?v=56"></script>
+<script src="js/styleedit.js?v=56"></script>
+<script src="js/admin.js?v=56"></script>
+<script src="js/library.js?v=56"></script>
 </body>
 </html>

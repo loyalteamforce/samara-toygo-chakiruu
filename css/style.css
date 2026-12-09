@@ -761,3 +761,12 @@ body.dz-page .footer { padding-bottom: 150px; }
 .logo .logo-sub { margin-top: 0; margin-left: 10px; align-self: center; }
 .footer .logo-full { height: 56px; }
 @media (max-width: 420px) { .logo-full { height: 36px; } }
+/* QR терезеси */
+.qr-modal { position: fixed; inset: 0; z-index: 500; background: rgba(5,20,15,.65); display: grid; place-items: center; padding: 16px; }
+.qr-box { position: relative; background: #fbf6ea; border-radius: 22px; padding: 22px 20px 18px; width: min(380px, 100%); text-align: center; display: grid; gap: 10px; box-shadow: 0 30px 60px rgba(0,0,0,.4); }
+.qr-box h3 { margin: 0; font: 600 24px "Cormorant Garamond", serif; color: #1d3b30; }
+.qr-box img { width: min(260px, 70vw); height: auto; margin: 0 auto; border-radius: 10px; image-rendering: pixelated; border: 6px solid #fff; }
+.qr-link { margin: 0; font-size: 12px; color: #6e5a3a; overflow-wrap: anywhere; }
+.qr-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.qr-hint { margin: 0; font-size: 12.5px; color: #6e5a3a; }
+.qr-x { position: absolute; right: 12px; top: 12px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(0,0,0,.08); cursor: pointer; }

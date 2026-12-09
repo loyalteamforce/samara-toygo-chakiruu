@@ -116,11 +116,13 @@
     return '<div class="ord-link"><p>' + esc(label) + '</p><input readonly value="' + esc(link) + '"><div class="ord-btns">' +
       '<button type="button" class="btn btn-sm btn-ghost" data-copy="' + esc(link) + '">' + esc(t().copy) + "</button>" +
       '<a class="btn btn-sm btn-ghost" target="_blank" rel="noopener" href="' + esc(link) + '">' + esc(t().open) + "</a>" +
+      '<button type="button" class="btn btn-sm btn-ghost" data-qr="' + esc(link) + '">QR</button>' +
       '<a class="btn btn-sm btn-solid" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(link) + '">' + esc(t().share) + "</a></div></div>";
   }
 
   function wire(r, inv) {
     var pg = document.getElementById("pg");
+    pg.querySelectorAll("[data-qr]").forEach(function (b) { b.addEventListener("click", function () { if (window.QR) window.QR.open(b.getAttribute("data-qr")); }); });
     pg.querySelectorAll("[data-copy-el]").forEach(function (b) { b.addEventListener("click", function () { var el = document.getElementById(b.getAttribute("data-copy-el")); if (el) copy(el.value); }); });
     pg.querySelectorAll("[data-copy]").forEach(function (b) { b.addEventListener("click", function () { copy(b.getAttribute("data-copy")); }); });
     var bc = document.getElementById("bCopy"); if (bc) bc.addEventListener("click", function () { copy(String((S.payment || {}).phone || "").replace(/[^\d+]/g, "")); });

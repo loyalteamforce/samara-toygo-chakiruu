@@ -383,6 +383,7 @@
     app.innerHTML = html;
     if (d.decor && window.Decor) { try { window.Decor.mountSections(app, d.decor); } catch (e) {} }
     if (d.sec && window.SecBg) { try { window.SecBg.apply(app, d.sec); } catch (e) {} }
+    if (d.fx && window.Fx) { try { window.Fx.mount(app, d.fx); } catch (e) {} }
     var sb = document.getElementById("sbBack");
     if (sb) sb.addEventListener("click", function () {
       var same = document.referrer && document.referrer.indexOf(location.host) > -1;
