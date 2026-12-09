@@ -55,9 +55,17 @@
     var svg = { medal: medal, horns: horns, divider: divider, laurel: laurel }[k]; if (!svg) return "";
     return '<div class="decor decor-art decor-' + pos + " k-" + k + '" style="' + style + '">' + svg() + "</div>";
   }
-  function html(cfg) {
-    var list = Array.isArray(cfg) ? cfg : (cfg ? [cfg] : []);
-    return list.slice(0, 3).map(one).join("");
+  function listOf(cfg) { return (Array.isArray(cfg) ? cfg : (cfg ? [cfg] : [])).slice(0, 3); }
+  function where(it) { return it && it.w && it.w !== "hero" ? String(it.w) : "hero"; }
+  // Башкы экрандын жасалгалары
+  function html(cfg) { return listOf(cfg).filter(function (it) { return where(it) === "hero"; }).map(one).join(""); }
+  // Бөлүмдөрдүн жасалгаларын орнотуу
+  function mountSections(root, cfg) {
+    listOf(cfg).forEach(function (it) {
+      var w = where(it); if (w === "hero") return;
+      var el = root.querySelector('[data-sec="' + w.replace(/[^a-z]/g, "") + '"]'); if (!el) return;
+      el.classList.add("has-decor"); el.insertAdjacentHTML("afterbegin", one(it));
+    });
   }
-  window.Decor = { kinds: KINDS, assets: ASSETS, html: html };
+  window.Decor = { kinds: KINDS, assets: ASSETS, html: html, mountSections: mountSections };
 })();

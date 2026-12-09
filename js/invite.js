@@ -381,6 +381,7 @@
     }
     if (orderStatus && orderStatus !== "paid") html += '<div class="wm" aria-hidden="true"></div>';
     app.innerHTML = html;
+    if (d.decor && window.Decor) { try { window.Decor.mountSections(app, d.decor); } catch (e) {} }
     if (d.sec && window.SecBg) { try { window.SecBg.apply(app, d.sec); } catch (e) {} }
     var sb = document.getElementById("sbBack");
     if (sb) sb.addEventListener("click", function () {

@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Forum&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=53">
-<link rel="stylesheet" href="css/admin.css?v=53">
+<link rel="stylesheet" href="css/style.css?v=55">
+<link rel="stylesheet" href="css/admin.css?v=55">
 </head>
 <body class="adm" data-mode="public">
 
@@ -108,7 +108,16 @@
     <section class="card">
       <h2><span>6</span> Дизайн</h2>
       <div class="themes" id="themes"></div>
-      <details class="cs" id="csBox">
+            <details class="cs" id="txtBox" open>
+        <summary>Цвет текста и тень</summary>
+        <p class="hint">Выберите, что красить: весь текст или только дату и цифры. Нажмите на цвет. «Без тени» убирает тень под текстом. Результат сразу виден справа.</p>
+        <p class="cs-t">Цвет и тень текста первого экрана</p>
+        <div class="sy-targets" id="layTargets"><button type="button" class="chip on" data-lt="tc">Весь текст</button><button type="button" class="chip" data-lt="td">Дата и цифры</button></div>
+        <div class="sy-dots" id="layDots"></div>
+        <div class="lay-pick"><label>Свой цвет <input type="color" id="layPick" value="#ffffff"></label><button type="button" class="btn btn-sm btn-ghost" id="layColorReset">Вернуть цвета дизайна</button></div>
+        <div class="sy-targets" id="layShadow"><button type="button" class="chip on" data-lsh="">Тень: авто</button><button type="button" class="chip" data-lsh="none">Без тени</button><button type="button" class="chip" data-lsh="light">Светлая</button><button type="button" class="chip" data-lsh="dark">Тёмная</button></div>
+      </details>
+<details class="cs" id="csBox">
         <summary>Свой стиль: цвета, шрифт и конверт</summary>
         <p class="hint">Измените цвета выбранного дизайна под себя: фон, текст, рисунок и конверт. Работает для дизайнов с рисунком (Олива, Көк көл, Чоку и др.).</p>
         <label class="chk"><input type="checkbox" id="csOn"> Использовать свой стиль</label>
@@ -133,11 +142,6 @@
           <label>Размер даты и цифр <output></output><input type="range" id="layD" min="40" max="150" step="5" value="100"></label>
           <label>Положение текста (выше / ниже) <output></output><input type="range" id="layY" min="-40" max="40" step="2" value="0"></label>
         </div>
-        <p class="cs-t">Цвет и тень текста вверху приглашения</p>
-        <div class="sy-targets" id="layTargets"><button type="button" class="chip on" data-lt="tc">Весь текст</button><button type="button" class="chip" data-lt="td">Дата и цифры</button></div>
-        <div class="sy-dots" id="layDots"></div>
-        <div class="lay-pick"><label>Свой цвет <input type="color" id="layPick" value="#ffffff"></label><button type="button" class="btn btn-sm btn-ghost" id="layColorReset">Вернуть цвета дизайна</button></div>
-        <div class="sy-targets" id="layShadow"><button type="button" class="chip on" data-lsh="">Тень: авто</button><button type="button" class="chip" data-lsh="none">Без тени</button><button type="button" class="chip" data-lsh="light">Светлая</button><button type="button" class="chip" data-lsh="dark">Тёмная</button></div>
         <p class="cs-t">Фото на фоне</p>
         <div class="lay-grid">
           <label>Приближение <output></output><input type="range" id="layZ" min="100" max="250" step="5" value="100"></label>
@@ -291,18 +295,18 @@
     <div class="lib-list" id="libList"></div>
   </div>
 </div>
-<script src="js/config.js?v=53"></script>
-<script src="js/scenes.js?v=53"></script>
-<script src="js/orders.js?v=53"></script>
-<script src="js/codec.js?v=53"></script>
-<script src="js/photos.js?v=53"></script>
-<script src="js/decor-assets.js?v=53"></script>
-<script src="js/secbg.js?v=53"></script>
-<script src="js/decor.js?v=53"></script>
-<script src="js/envedit.js?v=53"></script>
-<script src="js/palette.js?v=53"></script>
-<script src="js/styleedit.js?v=53"></script>
-<script src="js/admin.js?v=53"></script>
-<script src="js/library.js?v=53"></script>
+<script src="js/config.js?v=55"></script>
+<script src="js/scenes.js?v=55"></script>
+<script src="js/orders.js?v=55"></script>
+<script src="js/codec.js?v=55"></script>
+<script src="js/photos.js?v=55"></script>
+<script src="js/decor-assets.js?v=55"></script>
+<script src="js/secbg.js?v=55"></script>
+<script src="js/decor.js?v=55"></script>
+<script src="js/envedit.js?v=55"></script>
+<script src="js/palette.js?v=55"></script>
+<script src="js/styleedit.js?v=55"></script>
+<script src="js/admin.js?v=55"></script>
+<script src="js/library.js?v=55"></script>
 </body>
 </html>

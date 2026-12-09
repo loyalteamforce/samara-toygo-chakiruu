@@ -80,9 +80,9 @@ h1, h2, .hd-day, .venue-name { font-family: var(--f-head); font-weight: 500; }
 }
 .names {
   /* --nl = эң узун аттын тамга саны (JS коёт) — узун аттар кичирейет */
-  font-size: calc(min(68px, 15vw, 150vw / var(--nl, 8), 720px / var(--nl, 8)) * var(--names-k) * var(--lay-n, 1));
+  font-size: min(calc(min(68px, 15vw, 150vw / var(--nl, 8), 720px / var(--nl, 8)) * var(--names-k) * var(--lay-n, 1)), calc((min(100vw, 520px) - 72px) / (var(--nl, 8) * .6)));
   line-height: 1.05;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word; word-break: normal; hyphens: none;
   max-width: 100%;
   margin: 22px 0 8px;
   display: flex; flex-direction: column; align-items: center;
@@ -670,3 +670,14 @@ body[data-scn] .hero > .decor { position: absolute; }
 .decor-img .dmask { background: currentColor; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
 .decor-art, .decor-flora { transform: translate(var(--dx, 0), var(--dy, 0)); } .decor-mid.decor-art { transform: translate(var(--dx, 0), calc(-50% + var(--dy, 0))); }
 .block.has-secbg, .finale.has-secbg { border-radius: 18px; } .block.has-secbg { box-shadow: none; } .has-secbg h2, .has-secbg .body-text, .has-secbg p { color: inherit; }
+
+/* Бөлүмдөгү жасалгалар (калган бөлүмдөрдү да кооздоо) */
+.block, .finale { position: relative; }
+.has-decor > *:not(.decor) { position: relative; z-index: 1; }
+.has-decor .decor { z-index: 0; }
+.block > .decor, .finale > .decor { position: absolute; left: 0; right: 0; }
+.block > .decor-top, .finale > .decor-top { top: 0; bottom: auto; transform: translate(var(--dx, 0), calc(-60% + var(--dy, 0))); }
+.block > .decor-bottom, .finale > .decor-bottom { bottom: 0; top: auto; transform: translate(var(--dx, 0), calc(60% + var(--dy, 0))); }
+.block > .decor-mid, .finale > .decor-mid { top: 50%; bottom: auto; transform: translate(var(--dx, 0), calc(-50% + var(--dy, 0))); }
+.block > .decor-corners, .finale > .decor-corners { inset: 0; top: 0; bottom: 0; transform: none; }
+.block > .decor svg, .block > .decor .dimg { max-width: 100%; }

@@ -150,13 +150,15 @@
     window.Decor.kinds.forEach(function (k) { out += '<option value="' + k[0] + '"' + (sel === k[0] ? " selected" : "") + ">" + k[1] + "</option>"; });
     return out + "</optgroup>";
   }
+  var DEC_WHERE = [["hero", "Главный экран"], ["text", "Приглашение (текст)"], ["calendar", "Календарь"], ["countdown", "Отсчёт до тоя"], ["program", "Программа"], ["venue", "Место проведения"], ["gallery", "Фотографии"], ["rsvp", "Ответы гостей"], ["finale", "Финал"]];
+  function decWhere(sel) { sel = sel || "hero"; return DEC_WHERE.map(function (w) { return '<option value="' + w[0] + '"' + (w[0] === sel ? " selected" : "") + ">" + w[1] + "</option>"; }).join(""); }
   function decRender() {
     var box = $("decList"); if (!box || !window.Decor) return;
     box.innerHTML = decItems.map(function (it, i) {
       var A = window.Decor.assets[String(it.k || "").replace(/^img:/, "")];
       var tintable = !A || A.tint || !/^img:/.test(it.k || "");
       return '<div class="dec-row" data-i="' + i + '"><div class="dec-h"><b>Украшение ' + (i + 1) + '</b><button type="button" class="btn btn-sm btn-ghost" data-del="1">Убрать</button></div>' +
-        '<div class="row2"><label>Что<select data-f="k">' + decKindOptions(it.k) + '</select></label><label>Положение<select data-f="p"><option value="top"' + (it.p === "top" ? " selected" : "") + '>Сверху</option><option value="mid"' + (it.p === "mid" ? " selected" : "") + '>По центру</option><option value="bottom"' + (it.p === "bottom" ? " selected" : "") + '>Снизу</option></select></label></div>' +
+        '<div class="row2"><label>Что<select data-f="k">' + decKindOptions(it.k) + '</select></label><label>Где<select data-f="w">' + decWhere(it.w) + '</select></label></div><div class="row2"><label>Положение<select data-f="p"><option value="top"' + (it.p === "top" ? " selected" : "") + '>Сверху</option><option value="mid"' + (it.p === "mid" ? " selected" : "") + '>По центру</option><option value="bottom"' + (it.p === "bottom" ? " selected" : "") + '>Снизу</option></select></label></div>' +
         '<div class="lay-grid"><label>Размер <output>' + (it.s || 100) + '%</output><input type="range" data-f="s" min="20" max="400" step="5" value="' + (it.s || 100) + '"></label>' +
         '<label>Прозрачность <output>' + (it.o != null ? it.o : 100) + '%</output><input type="range" data-f="o" min="10" max="100" step="5" value="' + (it.o != null ? it.o : 100) + '"></label>' +
         '<label>Сдвиг влево / вправо <output>' + (it.x || 0) + '</output><input type="range" data-f="x" min="-60" max="60" step="2" value="' + (it.x || 0) + '"></label>' +
@@ -166,7 +168,7 @@
     $("decAdd").hidden = decItems.length >= 3;
   }
   function decCollect() {
-    var out = decItems.filter(function (x) { return x.k; }).map(function (x) { var o = { k: x.k, p: x.p || "top", s: +x.s || 100, o: x.o != null ? +x.o : 100 }; if (x.x) o.x = +x.x; if (x.y) o.y = +x.y; if (x.c) o.c = x.c; return o; });
+    var out = decItems.filter(function (x) { return x.k; }).map(function (x) { var o = { k: x.k, p: x.p || "top", s: +x.s || 100, o: x.o != null ? +x.o : 100 }; if (x.w && x.w !== "hero") o.w = x.w; if (x.x) o.x = +x.x; if (x.y) o.y = +x.y; if (x.c) o.c = x.c; return o; });
     return out.length ? out : null;
   }
   function decFill(v) { decItems = (Array.isArray(v) ? v : v ? [v] : []).slice(0, 3).map(function (x) { return Object.assign({}, x); }); decRender(); }
@@ -176,7 +178,7 @@
       var row = e.target.closest(".dec-row"); if (!row) return; var it = decItems[+row.getAttribute("data-i")], f = e.target.getAttribute("data-f"); if (!it || !f) return;
       if (f === "auto") { if (e.target.checked) delete it.c; else it.c = row.querySelector('[data-f="c"]').value; }
       else if (f === "c") { it.c = e.target.value; var au = row.querySelector('[data-f="auto"]'); if (au) au.checked = false; }
-      else { it[f] = (f === "k" || f === "p") ? e.target.value : +e.target.value; var out = e.target.parentNode.querySelector("output"); if (out) out.textContent = e.target.value + (f === "s" || f === "o" ? "%" : ""); }
+      else { it[f] = (f === "k" || f === "p" || f === "w") ? e.target.value : +e.target.value; var out = e.target.parentNode.querySelector("output"); if (out) out.textContent = e.target.value + (f === "s" || f === "o" ? "%" : ""); }
       if (f === "k") decRender();
     });
     $("decList").addEventListener("click", function (e) { if (!e.target.closest("[data-del]")) return; var row = e.target.closest(".dec-row"); decItems.splice(+row.getAttribute("data-i"), 1); decRender(); schedule(); });
