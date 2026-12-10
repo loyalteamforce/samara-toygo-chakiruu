@@ -1,0 +1,22 @@
+.cab-page .page { padding-top: 28px; padding-bottom: 80px; }
+.cab h1 { text-align: center; margin: 0 0 6px; }
+.cab .sub { text-align: center; color: var(--muted); margin: 0 0 20px; }
+.cab-card { background: #fbfdfa; border: 1px solid rgba(201,162,77,.6); border-radius: 18px; padding: 20px; display: grid; gap: 12px; margin-bottom: 16px; box-shadow: inset 0 0 0 4px #fff; }
+.cab-card h2 { margin: 0; font-size: 26px; }
+.cab-card label { display: grid; gap: 5px; font-size: 13px; color: var(--muted); }
+.cab-card input { font: 16px "Montserrat", sans-serif; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; width: 100%; box-sizing: border-box; }
+.cab-tabs { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
+.cab-tabs button { border: 0; background: transparent; padding: 13px; font: 600 14px "Montserrat", sans-serif; cursor: pointer; color: var(--muted); }
+.cab-tabs button.on { background: var(--brand); color: #fff; }
+.cab-msg { margin: 0; font-size: 14px; } .cab-msg.err { color: #b3283a; } .cab-msg.ok { color: #1d6b52; }
+.cab-sub { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.cab-sub b { font: 500 26px "Cormorant Garamond", serif; color: var(--brand); }
+.cab-inv { display: grid; gap: 10px; }
+.cab-row { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.cab-row b { font-size: 15px; overflow-wrap: anywhere; } .cab-row small { color: var(--muted); }
+.cab-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.cab-pay { display: grid; gap: 10px; padding: 14px; border-radius: 14px; background: #f6efd6; border: 1px solid #d9b36a; }
+.cab-pay[hidden] { display: none; }
+.cab-pay img { width: min(240px, 70%); margin: 0 auto; border-radius: 10px; }
+.cab-pay ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
+.cab-out { text-align: center; }

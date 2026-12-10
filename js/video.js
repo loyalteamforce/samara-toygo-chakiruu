@@ -21,7 +21,7 @@
       saved: "Даяр! «Видеону сактоо» баскычын басыңыз.",
       webm: " Файл WebM форматында — WhatsApp кабыл албаса, Chrome'дун жаңы версиясында ачыңыз.",
       noRec: "Бул браузер видеону жазууну колдобойт. Chrome браузеринде ачыңыз.",
-      unpaid: "Заказ төлөнө элек: видео жүктөлбөйт. Төлөгөндөн кийин даяр болот.", back: "Артка", wait: "Сиздерди күтөбүз!", venue: "Той өтүүчү жер", respect: "Урматтоо менен,", brand: "Самара · Той чакыруу",
+      unpaid: "Заказ төлөнө элек: видео жүктөлбөйт. Төлөгөндөн кийин даяр болот.", back: "Артка", wait: "Сиздерди күтөбүз!", venue: "Той өтүүчү жер", respect: "Урматтоо менен,", brand: "Toigo.kettik · той чакыруу",
       at: "саат", notFound: "Чакыруу табылган жок.",
       wd: ["жекшемби", "дүйшөмбү", "шейшемби", "шаршемби", "бейшемби", "жума", "ишемби"],
       mon: ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"]
@@ -33,7 +33,7 @@
       saved: "Готово! Нажмите «Сохранить видео».",
       webm: " Файл в формате WebM — если WhatsApp не принимает, откройте приглашение в новой версии Chrome.",
       noRec: "Этот браузер не умеет записывать видео. Откройте в Chrome.",
-      unpaid: "Заказ ещё не оплачен: видео скачать нельзя. После оплаты оно станет доступно.", back: "Назад", wait: "Ждём вас!", venue: "Место проведения", respect: "С уважением,", brand: "Самара · Той чакыруу",
+      unpaid: "Заказ ещё не оплачен: видео скачать нельзя. После оплаты оно станет доступно.", back: "Назад", wait: "Ждём вас!", venue: "Место проведения", respect: "С уважением,", brand: "Toigo.kettik · приглашения",
       at: "в", notFound: "Приглашение не найдено.",
       wd: ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"],
       mon: ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"]
@@ -43,7 +43,7 @@
   var id = (qs.get("id") || "demo").replace(/[^a-z0-9_-]/gi, "");
   var dParam = qs.get("d"), iParam = qs.get("i"), orderStatus = null;
   var loading = iParam && window.Orders
-    ? window.Orders.get(iParam).then(function (r) { if (!r || !r.data) throw new Error("not found"); orderStatus = r.status; return r.data; })
+    ? window.Orders.get(iParam).then(function (r) { if (!r || !r.data) throw new Error("not found"); orderStatus = r.status; if (r.brand) r.data.brand = r.brand; return r.data; })
     : dParam
       ? window.CODEC.decode(dParam)
       : fetch("data/" + id + ".json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
@@ -310,7 +310,7 @@
         txt(nm(String(d.hosts)), W / 2, y + 160, T.accent, a * rev(t, 1.5, 0.8));
       }
       font(T.ns, 400, 120 * T.k, T.fn); txt(nm(initials), W / 2, H * 0.78, T.accent, a * 0.85 * rev(t, 1.8, 0.8));
-      font("normal", 500, 20, T.fb); spacing(8); txt(U.brand.toUpperCase(), W / 2, H * 0.92, T.muted, a * 0.8 * rev(t, 2.2, 0.8)); spacing(0);
+      font("normal", 500, 20, T.fb); spacing(8); txt(((d.brand && d.brand.n) ? String(d.brand.n).slice(0, 40) : U.brand).toUpperCase(), W / 2, H * 0.92, T.muted, a * 0.8 * rev(t, 2.2, 0.8)); spacing(0);
     }
 
     var scenes, bgFn = background, fgFn = null;
@@ -412,6 +412,7 @@
         setBusy(false); rec = null;
         $("btnRec").textContent = U.save; $("btnRec").setAttribute("data-mode", "save");
         $("hint").textContent = U.saved + (ext === "webm" ? U.webm : "");
+        try { showPreview(URL.createObjectURL(blob), false); } catch (e) {}
         try {
           var f = new File([blob], "toy-chakyruu." + ext, { type: blob.type });
           if (navigator.canShare && navigator.canShare({ files: [f] })) { $("btnShare").hidden = false; $("btnShare").onclick = function () { navigator.share({ files: [f] }).catch(function () {}); }; }
@@ -420,8 +421,22 @@
       setBusy(true); rec.start(250); play();
     }
     function saveFile() {
-      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "toy-chakyruu." + ext;
-      document.body.appendChild(a); a.click(); a.remove();
+      var url = URL.createObjectURL(blob), a = document.createElement("a");
+      var canDl = "download" in a && !inApp();
+      if (canDl) {
+        a.href = url; a.download = "toy-chakyruu." + ext; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { showPreview(url, true); }, 600);
+      } else { showPreview(url, true); }
+    }
+    // Жүктөө иштебесе: видеону өзүнчө ойнотуп, «басып кармап сактоо» нускамасын көрсөтөбүз
+    function showPreview(url, force) {
+      var v2 = $("vprev"); if (!v2) return;
+      v2.src = url; v2.hidden = false; $("vprevHint").hidden = false;
+      if (force) try { v2.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+    }
+    function inApp() { var u = navigator.userAgent || ""; return /WhatsApp|FBAN|FBAV|Instagram|Telegram|Line\/|; wv\)|MiuiBrowser.*XiaoMi.*Mobile Safari.*Version/i.test(u); }
+    if (inApp() && !preview) {
+      var nb = $("inappNote"); if (nb) { nb.hidden = false; nb.querySelector("[data-copy]").onclick = function () { try { navigator.clipboard.writeText(location.href); this.textContent = "✓"; } catch (e) { prompt("", location.href); } }; }
     }
 
     // ---------- Баскычтар ----------

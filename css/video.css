@@ -22,3 +22,7 @@ body.vprev .vpage { padding: 0; gap: 0; min-height: 100vh; }
 body.vprev .vstage { height: 100vh; border-radius: 0; box-shadow: none; aspect-ratio: auto; width: 100%; }
 body.vprev .vui, body.vprev .vbig, body.vprev .vbar { display: none; }
 @media (max-width: 520px) { .vstage { height: min(calc(100svh - 170px), 900px); } }
+
+.vinapp { display: grid; gap: 8px; margin: 12px 0; padding: 12px 14px; border-radius: 14px; background: rgba(240,205,128,.14); border: 1px solid rgba(240,205,128,.45); color: #f1dba6; font-size: 13px; line-height: 1.5; }
+.vinapp[hidden], .vprev[hidden] { display: none; }
+.vprev { width: min(240px, 70vw); aspect-ratio: 9 / 16; margin: 12px auto 0; border-radius: 14px; background: #000; display: block; }

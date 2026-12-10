@@ -41,8 +41,33 @@
     return O.list().then(function (r) { all = r || []; render(); }).catch(function () { toast("Не удалось загрузить заказы"); });
   }
   function loadPrices() {
-    O.prices().then(function (p) { if (p) { $("pSite").value = p.site; $("pVideo").value = p.video; $("pBoth").value = p.both; } }).catch(function () {});
+    O.prices().then(function (p) { if (p) { $("pSite").value = p.site; $("pVideo").value = p.video; $("pBoth").value = p.both; $("pSub").value = p.sub || 1000; } }).catch(function () {});
   }
+
+  function fmtD(s) { return s ? new Date(s).toLocaleDateString("ru-RU") : "—"; }
+  function loadAccts() {
+    O.adminAcctList().then(function (a) {
+      a = a || [];
+      $("acList").innerHTML = a.length ? a.map(function (x) {
+        var on = x.sub_until && new Date(x.sub_until) > new Date();
+        return '<article class="oa-card"><b>' + esc(x.name || x.phone) + '</b> · ' + esc(x.phone) +
+          '<br><span class="muted">WhatsApp: ' + esc(x.whatsapp || "—") + ' · IG: ' + esc(x.instagram || "—") + '</span>' +
+          '<br>' + (on ? "✅ до " : "⛔ истекла: ") + fmtD(x.sub_until) + ' · приглашений: ' + (x.invites || 0) +
+          '<div class="oa-act"><button class="btn btn-sm btn-solid" data-ac="ext" data-id="' + x.id + '">+30 дней</button> ' +
+          '<button class="btn btn-sm btn-ghost" data-ac="pw" data-id="' + x.id + '">Новый пароль</button></div></article>';
+      }).join("") : '<p class="muted">Пока нет кабинетов.</p>';
+    }).catch(function () { $("acList").innerHTML = '<p class="muted">Не удалось загрузить.</p>'; });
+  }
+  $("acList").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-ac]"); if (!b) return;
+    var id = b.getAttribute("data-id");
+    if (b.getAttribute("data-ac") === "ext") {
+      O.adminAcctExtend(id, 30).then(function () { toast("Продлено на 30 дней ✓"); loadAccts(); }).catch(function () { toast("Ошибка"); });
+    } else {
+      var p = prompt("Новый пароль (минимум 6 символов):"); if (!p) return;
+      O.adminAcctSetPassword(id, p).then(function () { toast("Пароль изменён ✓"); }).catch(function () { toast("Ошибка"); });
+    }
+  });
 
   $("oaList").addEventListener("click", function (e) {
     var b = e.target.closest("[data-act]"); if (!b) return;
@@ -57,13 +82,13 @@
   });
   $("btnRefresh").addEventListener("click", function () { load().then(function () { toast("Обновлено"); }); });
   $("btnPrices").addEventListener("click", function () {
-    var p = { site: parseInt($("pSite").value, 10), video: parseInt($("pVideo").value, 10), both: parseInt($("pBoth").value, 10) };
+    var p = { site: parseInt($("pSite").value, 10), video: parseInt($("pVideo").value, 10), both: parseInt($("pBoth").value, 10), sub: parseInt($("pSub").value, 10) || 1000 };
     if (!(p.site > 0 && p.video > 0 && p.both > 0)) { $("pMsg").textContent = "Впишите три цены (числа больше нуля)."; return; }
     O.setPrices(p).then(function () { $("pMsg").textContent = "Цены сохранены ✓"; }).catch(function () { $("pMsg").textContent = "Не удалось сохранить."; });
   });
 
   // ---------- Кирүү ----------
-  function open() { document.body.classList.remove("gated"); $("gate").hidden = true; load(); loadPrices(); setInterval(load, 45000); }
+  function open() { document.body.classList.remove("gated"); $("gate").hidden = true; load(); loadPrices(); loadAccts(); setInterval(load, 45000); }
   function showGate(msg) {
     var form = $("gateForm"), err = $("gateErr");
     if (msg) { err.textContent = msg; err.hidden = false; }

@@ -108,7 +108,7 @@
   }
   // чыныгы баалар серверден (админ өзгөртө алат)
   if (window.Orders && window.Orders.enabled()) {
-    window.Orders.prices().then(function (p) { if (p && p.site != null) { S.prices.site = p.site; S.prices.video = p.video; S.prices.both = p.both; applyPrices(); } }).catch(function () {});
+    window.Orders.prices().then(function (p) { if (p && p.site != null) { S.prices.site = p.site; S.prices.video = p.video; S.prices.both = p.both; S.prices.sub = p.sub || 1000; applyPrices(); } }).catch(function () {});
   }
   var qProd = new URLSearchParams(location.search).get("p");
   if (qProd === "video" || qProd === "both") product = qProd;

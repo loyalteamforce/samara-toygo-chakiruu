@@ -130,9 +130,14 @@
     if (chk) chk.addEventListener("click", function () { var m = document.getElementById("ordMsg"); m.textContent = t().checking; load(true).then(function () { if (cur && cur.status !== "paid") { var mm = document.getElementById("ordMsg"); if (mm) mm.textContent = t().stillNew; } }); });
     var bg = document.getElementById("bGuests");
     if (bg) bg.addEventListener("click", function () {
+      var txt = document.getElementById("guests").value, gm = O.guestMap(txt), byName = {};
+      Object.keys(gm).forEach(function (k) { byName[gm[k]] = k; });
+      var key = O.keyFor(code);
+      if (key && cab && cab.can_edit && cab.data) { var nd = {}; Object.keys(cab.data).forEach(function (k) { nd[k] = cab.data[k]; }); nd.gn = gm; cab.data = nd; O.customerUpdate(code, key, nd).catch(function () {}); }
+      else byName = {};
       var list = document.getElementById("guestList"); list.innerHTML = "";
-      document.getElementById("guests").value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 300).forEach(function (n) {
-        var link = inv + (inv.indexOf("?") > -1 ? "&" : "?") + "g=" + encodeURIComponent(n), row = document.createElement("div"); row.className = "g";
+      txt.split("\n").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 300).forEach(function (n) {
+        var link = inv + (inv.indexOf("?") > -1 ? "&" : "?") + "g=" + (byName[n.slice(0, 60)] || encodeURIComponent(n)), row = document.createElement("div"); row.className = "g";
         var b = document.createElement("b"); b.textContent = n;
         var c = document.createElement("button"); c.type = "button"; c.className = "btn btn-ghost"; c.textContent = t().copy; c.addEventListener("click", function () { copy(link); });
         var w = document.createElement("a"); w.className = "btn btn-solid"; w.textContent = "WhatsApp"; w.target = "_blank"; w.rel = "noopener"; w.href = "https://wa.me/?text=" + encodeURIComponent(t().waGuest.replace("{n}", n).replace("{l}", link));

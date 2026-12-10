@@ -105,8 +105,14 @@
     if (/^[a-z][a-z0-9+.-]*:/i.test(u) && !/^https?:/i.test(u)) return "";
     return u;
   }
-  function agencyCard(t) {
+  function agencyCard(t, brand) {
     var S = window.SITE;
+    if (brand && brand.n) {
+      var wa = String(brand.w || "").replace(/\D/g, ""), ig = String(brand.i || "").trim(), igUrl = /^https?:\/\//i.test(ig) ? ig : ig ? "https://www.instagram.com/" + ig.replace(/^@/, "") : "";
+      return '<section class="agency reveal"><h3>' + esc(brand.n) + "</h3>" +
+        (wa ? '<a class="btn btn-solid" href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener">WhatsApp</a>' : "") +
+        (igUrl ? '<a class="btn" href="' + esc(igUrl) + '" target="_blank" rel="noopener">' + esc(igName(igUrl)) + "</a>" : "") + "</section>";
+    }
     if (!S || !S.whatsapp) return '<footer class="made">Toigo.kettik · той чакыруу</footer>';
     return '<section class="agency reveal"><p class="ag-k">' + t.madeBy + "</p><h3>" + t.madeName + "</h3><p>" + t.madeText + "</p>" +
       '<a class="btn btn-solid" href="https://wa.me/' + esc(S.whatsapp) + '" target="_blank" rel="noopener">WhatsApp</a>' +
@@ -121,9 +127,9 @@
 
   var id = (qs.get("id") || "demo").replace(/[^a-z0-9_-]/gi, "");
 
-  var dParam = qs.get("d"), iParam = qs.get("i"), orderStatus = null;
+  var dParam = qs.get("d"), iParam = qs.get("i"), orderStatus = null, serverBrand = null;
   var loading = iParam && window.Orders
-    ? window.Orders.get(iParam).then(function (r) { if (!r || !r.data) throw new Error("not found"); orderStatus = r.status; return r.data; })
+    ? window.Orders.get(iParam).then(function (r) { if (!r || !r.data) throw new Error("not found"); orderStatus = r.status; serverBrand = r.brand || null; return r.data; })
     : dParam
       ? window.CODEC.decode(dParam)
       : fetch("data/" + id + ".json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
@@ -218,7 +224,8 @@
     var local = new Date(Date.UTC(year, mon, day)); // жуманын күнү / календарь үчүн
     local.getDay = local.getUTCDay;
 
-    var guest = (qs.get("g") || "").trim().slice(0, 60);
+    var gRaw = (qs.get("g") || "").trim().slice(0, 60), gKey = gRaw.toLowerCase();
+    var guest = (d.gn && typeof d.gn === "object" && Object.prototype.hasOwnProperty.call(d.gn, gKey)) ? String(d.gn[gKey]).slice(0, 60) : gRaw;
     var greet = guest ? t.dear + " " + esc(guest) + "!" : t.dearGuests;
 
     var preview = qs.get("preview") === "1";
@@ -361,7 +368,7 @@
         "<h2>" + t.waitYou + "</h2>" +
         (d.hosts ? '<p class="hosts">' + t.respect + "<br>" + esc(d.hosts) + "</p>" : "") +
       "</section>" +
-      agencyCard(t) +
+      agencyCard(t, serverBrand) +
       "</article>";
 
     // ---------- Музыка ----------

@@ -220,6 +220,7 @@
     put("video", $("video").value);
     var cs = csCollect(); if (cs) d.cs = cs;
     var ly = layCollect(); if (ly) d.lay = ly;
+    if ($("guests") && O && O.guestMap) { var gm = O.guestMap($("guests").value); if (Object.keys(gm).length) d.gn = gm; }
     var dc = decCollect(); if (dc) d.decor = dc;
     var sb = secEd && secEd.get(); if (sb) d.sec = sb;
     var fxo = fxCollect(); if (fxo) d.fx = fxo;
@@ -243,7 +244,7 @@
     $("vname").value = v.name || ""; $("vaddr").value = v.address || ""; $("vmap").value = v.map || "";
     $("dress").value = d.dresscode || "";
     $("rsvpUntil").value = d.rsvpUntil || "";
-    $("rsvpWa").value = d.rsvpWhatsapp || ""; layFill(d.lay); decFill(d.decor); if (secEd) secEd.set(d.sec); fxFill(d.fx);
+    $("rsvpWa").value = d.rsvpWhatsapp || ""; layFill(d.lay); decFill(d.decor); if ($("guests") && d.gn) $("guests").value = Object.keys(d.gn).map(function (k) { return d.gn[k]; }).join("\n"); if (secEd) secEd.set(d.sec); fxFill(d.fx);
     $("music").value = d.music || "";
     $("photos").value = (d.photos || []).join("\n");
     $("cover").value = d.cover || ""; $("coverVideo").value = d.coverVideo || "";
@@ -448,21 +449,33 @@
   $("btnVCopy").addEventListener("click", function () { if (videoLink) copy(videoLink); });
   $("btnVOpen").addEventListener("click", function () { if (videoLink) window.open(videoLink, "_blank", "noopener"); });
 
+  var acctCode = "";
+  // Конок шилтемелерине база: кыска/кабинет шилтеме үчүн маалыматты адегенде сактайбыз
+  function guestBase() {
+    var d = collect();
+    if (acctCode && O && O.acctInviteSave) return O.acctInviteSave(acctCode, d).then(function () { return location.origin + "/i/" + acctCode; });
+    if (shortCode && O) return O.publish(shortCode, d).then(function () { return shortUrl("i"); });
+    return window.CODEC.encode(d).then(function (code) { return new URL("davet.html", location.href).href + "?d=" + code; });
+  }
   $("btnGuests").addEventListener("click", function () {
     var list = $("guestList"); list.innerHTML = "";
     if (!currentLink) { toast("Сначала заполните имена и дату"); return; }
-    var l = lang();
-    $("guests").value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 300).forEach(function (n) {
-      var link = currentLink + (currentLink.indexOf("?") > -1 ? "&" : "?") + "g=" + encodeURIComponent(n);
-      var msg = WA_MSG[l].replace("{n}", n).replace("{l}", link);
-      var row = document.createElement("div"); row.className = "g";
-      var b = document.createElement("b"); b.textContent = n;
-      var c = document.createElement("button"); c.type = "button"; c.className = "btn btn-ghost"; c.textContent = "Копия";
-      c.addEventListener("click", function () { copy(link); });
-      var w = document.createElement("a"); w.className = "btn btn-solid"; w.textContent = "WhatsApp"; w.target = "_blank"; w.rel = "noopener";
-      w.href = "https://wa.me/?text=" + encodeURIComponent(msg);
-      row.appendChild(b); row.appendChild(c); row.appendChild(w); list.appendChild(row);
-    });
+    var l = lang(), gm = (O && O.guestMap) ? O.guestMap($("guests").value) : {}, keys = Object.keys(gm);
+    if (!keys.length) { toast("Впишите имена гостей"); return; }
+    var btn = $("btnGuests"); btn.disabled = true; btn.textContent = "Готовим ссылки…";
+    guestBase().then(function (base) {
+      keys.forEach(function (k) {
+        var n = gm[k], link = base + (base.indexOf("?") > -1 ? "&" : "?") + "g=" + k;
+        var msg = WA_MSG[l].replace("{n}", n).replace("{l}", link);
+        var row = document.createElement("div"); row.className = "g";
+        var b = document.createElement("b"); b.textContent = n;
+        var c = document.createElement("button"); c.type = "button"; c.className = "btn btn-ghost"; c.textContent = "Копия";
+        c.addEventListener("click", function () { copy(link); });
+        var w = document.createElement("a"); w.className = "btn btn-solid"; w.textContent = "WhatsApp"; w.target = "_blank"; w.rel = "noopener";
+        w.href = "https://wa.me/?text=" + encodeURIComponent(msg);
+        row.appendChild(b); row.appendChild(c); row.appendChild(w); list.appendChild(row);
+      });
+    }).catch(function () { toast("Не удалось подготовить ссылки. Проверьте интернет."); }).then(function () { btn.disabled = false; btn.textContent = "Создать ссылки"; });
   });
 
   $("btnImport").addEventListener("click", function () {
@@ -540,7 +553,45 @@
     });
   }
 
+  // ---------- Абонемент: чакырууну кабинетке сактоо ----------
+  function wireAcct(code) {
+    acctCode = code === "new" ? "" : O.clean(code);
+    var box = $("orderBox"), btn = $("btnOrder"), err = $("ordErr");
+    box.querySelector("h2").textContent = acctCode ? "Изменение приглашения" : "Новое приглашение";
+    Array.prototype.forEach.call(box.querySelectorAll("label, .ord-total, p.hint:not(.err)"), function (el) { el.hidden = true; });
+    var info = document.createElement("p"); info.className = "hint"; box.insertBefore(info, btn);
+    btn.textContent = "Сохранить в кабинет";
+    function show(msg, bad) { err.hidden = !msg; err.textContent = msg || ""; err.className = "hint" + (bad ? " err" : ""); }
+    if (!O || !O.enabled() || !O.acctToken()) { location.href = "cabinet.html"; return; }
+    O.acctMe().then(function (me) {
+      if (!me) { O.acctSetToken(""); location.href = "cabinet.html"; return; }
+      var a = me.account;
+      if (!a.active) { info.textContent = "Подписка не активна. Продлите её в кабинете, чтобы сохранять приглашения."; btn.disabled = true; }
+      else info.textContent = "Подписка до " + new Date(a.sub_until).toLocaleDateString("ru-RU") + ". Приглашений можно создавать сколько угодно. В конце приглашения покажутся ваши имя, WhatsApp и Instagram из кабинета.";
+      if (acctCode) {
+        window.__editing = true;
+        O.acctInviteGet(acctCode).then(function (r) { if (!r || !r.data) { show("Приглашение не найдено.", true); btn.disabled = true; return; } fill(r.data); shortCode = ""; update(); }).catch(function () { show("Не удалось загрузить приглашение.", true); });
+      } else if (!$("rsvpWa").value) { $("rsvpWa").value = a.whatsapp || a.phone; update(); }
+    }).catch(function () { show("Нет связи с сервером.", true); });
+    btn.addEventListener("click", function () {
+      var d = collect(); if (!d.names.length || !d.date) { show("Впишите имя и дату тоя.", true); return; }
+      btn.disabled = true; btn.textContent = "Сохраняем…"; show("");
+      O.acctInviteSave(acctCode, d).then(function (r) {
+        acctCode = r.code; window.__editing = true; try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+        shortCode = r.code; update(); toast("Сохранено ✓");
+        btn.disabled = false; btn.textContent = "Сохранить изменения";
+        var a2 = document.getElementById("acctBack"); if (!a2) { a2 = document.createElement("a"); a2.id = "acctBack"; a2.className = "btn btn-ghost"; a2.textContent = "К моему кабинету →"; a2.href = "cabinet.html"; a2.style.marginTop = "10px"; box.appendChild(a2); }
+        show("Ссылка на приглашение: " + location.origin + "/i/" + r.code);
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = "Сохранить в кабинет";
+        show(/expired/.test(e.message) ? "Подписка закончилась. Продлите её в кабинете." : /limit/.test(e.message) ? "Достигнут лимит приглашений." : /unauthorized/.test(e.message) ? "Войдите в кабинет заново." : "Не удалось сохранить. Попробуйте ещё раз.", true);
+      });
+    });
+  }
+
   function wireOrder() {
+    var qa = new URLSearchParams(location.search).get("acct");
+    if (qa) { wireAcct(qa); return; }
     var q0 = new URLSearchParams(location.search), ed = O && O.clean(q0.get("edit"));
     if (ed) { wireEdit(ed, q0.get("k") || O.keyFor(ed)); return; }
     document.querySelectorAll("input[name=product]").forEach(function (r) { r.addEventListener("change", showPrice); });

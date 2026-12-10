@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/invite.css?v=56">
-<link rel="stylesheet" href="css/video.css?v=56">
+<link rel="stylesheet" href="css/invite.css?v=58">
+<link rel="stylesheet" href="css/video.css?v=58">
 </head>
 <body>
 <main class="vpage" id="vpage">
@@ -28,16 +28,19 @@
       <button type="button" class="vb vb-solid" id="btnRec"></button>
       <button type="button" class="vb" id="btnShare" hidden></button>
     </div>
+    <div class="vinapp" id="inappNote" hidden><b>Откройте ссылку в браузере</b><span>Вы смотрите видео внутри WhatsApp, там скачивание не работает. Нажмите ⋮ (или Поделиться) → «Открыть в Chrome/Safari», затем нажмите «Скачать видео». Или скопируйте ссылку.</span><button type="button" class="vb" data-copy="1">Скопировать ссылку</button></div>
     <p class="vhint" id="hint"></p>
+    <video id="vprev" class="vprev" controls playsinline hidden></video>
+    <p class="vhint" id="vprevHint" hidden>Видео готово. Если скачивание не началось: нажмите на видео и удерживайте палец (или ⋮ → «Скачать»), затем «Сохранить». На iPhone: кнопка «Поделиться» → «Сохранить видео».</p>
   </div>
 </main>
-<script src="js/config.js?v=56"></script>
-<script src="js/scenes.js?v=56"></script>
-<script src="js/orders.js?v=56"></script>
-<script src="js/codec.js?v=56"></script>
-<script src="js/themes.js?v=56"></script>
-<script src="js/silk.js?v=56"></script>
-<script src="js/video-silk.js?v=56"></script>
-<script src="js/video.js?v=56"></script>
+<script src="js/config.js?v=58"></script>
+<script src="js/scenes.js?v=58"></script>
+<script src="js/orders.js?v=58"></script>
+<script src="js/codec.js?v=58"></script>
+<script src="js/themes.js?v=58"></script>
+<script src="js/silk.js?v=58"></script>
+<script src="js/video-silk.js?v=58"></script>
+<script src="js/video.js?v=58"></script>
 </body>
 </html>
