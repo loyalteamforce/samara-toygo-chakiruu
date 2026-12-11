@@ -109,7 +109,7 @@
     var S = window.SITE;
     if (brand && brand.n) {
       var wa = String(brand.w || "").replace(/\D/g, ""), ig = String(brand.i || "").trim(), igUrl = /^https?:\/\//i.test(ig) ? ig : ig ? "https://www.instagram.com/" + ig.replace(/^@/, "") : "";
-      return '<section class="agency reveal"><h3>' + esc(brand.n) + "</h3>" +
+      return '<section class="agency reveal"><p class="ag-k">' + t.madeBy + '</p><h3>' + esc(brand.n) + "</h3>" +
         (wa ? '<a class="btn btn-solid" href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener">WhatsApp</a>' : "") +
         (igUrl ? '<a class="btn" href="' + esc(igUrl) + '" target="_blank" rel="noopener">' + esc(igName(igUrl)) + "</a>" : "") + "</section>";
     }

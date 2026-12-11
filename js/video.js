@@ -20,7 +20,7 @@
       recording: "Видео жазылып жатат… экранды жаппаңыз ({s} сек).",
       saved: "Даяр! «Видеону сактоо» баскычын басыңыз.",
       webm: " Файл WebM форматында — WhatsApp кабыл албаса, Chrome'дун жаңы версиясында ачыңыз.",
-      noRec: "Бул браузер видеону жазууну колдобойт. Chrome браузеринде ачыңыз.",
+      making: "Видео даярдалып жатат… {p}%. Экранды жаппаңыз.", noRec: "Бул браузер видеону жазууну колдобойт. Chrome браузеринде ачыңыз.",
       unpaid: "Заказ төлөнө элек: видео жүктөлбөйт. Төлөгөндөн кийин даяр болот.", back: "Артка", wait: "Сиздерди күтөбүз!", venue: "Той өтүүчү жер", respect: "Урматтоо менен,", brand: "Toigo.kettik · той чакыруу",
       at: "саат", notFound: "Чакыруу табылган жок.",
       wd: ["жекшемби", "дүйшөмбү", "шейшемби", "шаршемби", "бейшемби", "жума", "ишемби"],
@@ -32,7 +32,7 @@
       recording: "Идёт запись видео… не закрывайте экран ({s} сек).",
       saved: "Готово! Нажмите «Сохранить видео».",
       webm: " Файл в формате WebM — если WhatsApp не принимает, откройте приглашение в новой версии Chrome.",
-      noRec: "Этот браузер не умеет записывать видео. Откройте в Chrome.",
+      making: "Видео готовится… {p}%. Не закрывайте экран.", noRec: "Этот браузер не умеет записывать видео. Откройте в Chrome.",
       unpaid: "Заказ ещё не оплачен: видео скачать нельзя. После оплаты оно станет доступно.", back: "Назад", wait: "Ждём вас!", venue: "Место проведения", respect: "С уважением,", brand: "Toigo.kettik · приглашения",
       at: "в", notFound: "Приглашение не найдено.",
       wd: ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"],
@@ -417,7 +417,95 @@
     }
     function setBusy(b) { recording = b; $("btnRec").disabled = b; $("btnReplay").disabled = b; }
 
+    function blobReady(b, e) {
+      blob = b; ext = e; setBusy(false);
+      $("btnRec").textContent = U.save; $("btnRec").setAttribute("data-mode", "save");
+      $("hint").textContent = U.saved + (ext === "webm" ? U.webm : "");
+      try { showPreview(URL.createObjectURL(blob), false); } catch (x) {}
+      try {
+        var f = new File([blob], "toy-chakyruu." + ext, { type: blob.type });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { $("btnShare").hidden = false; $("btnShare").onclick = function () { navigator.share({ files: [f] }).catch(function () {}); }; }
+      } catch (x) {}
+    }
+    function tick() { return new Promise(function (r) { setTimeout(r, 0); }); }
+    // Дароо (реалдуу убакытсыз) так MP4: кадр-кадры менен чийип, H.264 + AAC кодтойбуз.
+    // Экран өчсө да, башка колдонмого өтсөңүз да бузулбайт, узактыгы так болот.
+    function exportExact() {
+      if (!(window.VideoEncoder && window.VideoFrame && window.Mp4Muxer)) return Promise.reject(new Error("nowc"));
+      var W = cv.width, H = cv.height, FPS = 30, total = Math.ceil(DUR * FPS), venc, aenc, muxer, SR = 44100, failed = null;
+      var codecs = ["avc1.4d0028", "avc1.42001f", "avc1.640028"];
+      function pickCodec(i) {
+        if (i >= codecs.length) return Promise.reject(new Error("nocodec"));
+        return VideoEncoder.isConfigSupported({ codec: codecs[i], width: W, height: H, bitrate: 3500000, framerate: FPS }).then(function (r) { return r && r.supported ? codecs[i] : pickCodec(i + 1); }, function () { return pickCodec(i + 1); });
+      }
+      function audioData() {
+        if (!audio || !music) return Promise.resolve(null);
+        if (!window.AudioEncoder || !window.AudioData) return Promise.reject(new Error("noaac"));
+        return AudioEncoder.isConfigSupported({ codec: "mp4a.40.2", sampleRate: SR, numberOfChannels: 2, bitrate: 128000 }).then(function (r) {
+          if (!r || !r.supported) throw new Error("noaac");
+          return fetch(music, { mode: "cors" });
+        }).then(function (res) { if (!res.ok) throw new Error("fetch"); return res.arrayBuffer(); }).then(function (ab) {
+          var AC = window.AudioContext || window.webkitAudioContext, ac = new AC({ sampleRate: SR });
+          return new Promise(function (ok, no) { ac.decodeAudioData(ab, ok, no); }).then(function (buf) { try { ac.close(); } catch (e) {} return buf; });
+        });
+      }
+      return Promise.all([pickCodec(0), audioData()]).then(function (res) {
+        var codec = res[0], abuf = res[1];
+        var target = new Mp4Muxer.ArrayBufferTarget();
+        var mo = { target: target, video: { codec: "avc", width: W, height: H, frameRate: FPS }, fastStart: "in-memory" };
+        if (abuf) mo.audio = { codec: "aac", sampleRate: abuf.sampleRate, numberOfChannels: 2 };
+        muxer = new Mp4Muxer.Muxer(mo);
+        venc = new VideoEncoder({ output: function (c, m) { muxer.addVideoChunk(c, m); }, error: function (e) { failed = e; } });
+        venc.configure({ codec: codec, width: W, height: H, bitrate: 3500000, framerate: FPS });
+        var aPromise = Promise.resolve();
+        if (abuf) {
+          aenc = new AudioEncoder({ output: function (c, m) { muxer.addAudioChunk(c, m); }, error: function (e) { failed = e; } });
+          aenc.configure({ codec: "mp4a.40.2", sampleRate: abuf.sampleRate, numberOfChannels: 2, bitrate: 128000 });
+          var sr = abuf.sampleRate, n = Math.floor(DUR * sr), L = abuf.getChannelData(0), R = abuf.numberOfChannels > 1 ? abuf.getChannelData(1) : L, CH = 4096;
+          aPromise = (async function () {
+            for (var o = 0; o < n; o += CH) {
+              var len = Math.min(CH, n - o), data = new Float32Array(len * 2);
+              for (var k = 0; k < len; k++) {
+                var idx = o + k, g = Math.min(1, Math.max(0, (DUR - idx / sr) / 1.2));
+                data[k] = idx < L.length ? L[idx] * g : 0; data[len + k] = idx < R.length ? R[idx] * g : 0;
+              }
+              aenc.encode(new AudioData({ format: "f32-planar", sampleRate: sr, numberOfFrames: len, numberOfChannels: 2, timestamp: Math.round(o / sr * 1e6), data: data }));
+              if (aenc.encodeQueueSize > 20) await tick();
+            }
+            await aenc.flush();
+          })();
+        }
+        return aPromise.then(async function () {
+          var bg = (coverImg && coverImg.tagName === "VIDEO") ? coverImg : null;
+          if (bg) { try { bg.pause(); } catch (e) {} }
+          for (var i = 0; i < total; i++) {
+            if (failed) throw failed;
+            var t = Math.min(i / FPS, DUR);
+            if (bg && bg.duration > 0 && isFinite(bg.duration)) {
+              await new Promise(function (ok) { var d = false, f = function () { if (!d) { d = true; bg.removeEventListener("seeked", f); ok(); } }; bg.addEventListener("seeked", f); bg.currentTime = t % bg.duration; setTimeout(f, 400); });
+            }
+            draw(t);
+            var fr = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+            venc.encode(fr, { keyFrame: i % (FPS * 2) === 0 }); fr.close();
+            if (i % 4 === 0) { $("hint").textContent = U.making.replace("{p}", Math.round(i / total * 100)); $("prog").style.width = (i / total * 100) + "%"; }
+            while (venc.encodeQueueSize > 6) await tick();
+            if (i % 3 === 0) await tick();
+          }
+          await venc.flush(); if (failed) throw failed;
+          muxer.finalize(); draw(DUR); $("prog").style.width = "100%";
+          if (bg) { try { bg.play().catch(function () {}); } catch (e) {} }
+          return new Blob([target.buffer], { type: "video/mp4" });
+        });
+      });
+    }
     function startRecording() {
+      setBusy(true); $("hint").textContent = U.making.replace("{p}", 0); keepAwake();
+      exportExact().then(function (b) { freeAwake(); blobReady(b, "mp4"); }).catch(function (e) {
+        try { console.warn("exact export failed → realtime", e && e.message); } catch (x) {}
+        freeAwake(); setBusy(false); startRealtime();
+      });
+    }
+    function startRealtime() {
       if (!window.MediaRecorder || !cv.captureStream) { $("hint").textContent = U.noRec; return; }
       var stream;
       try { stream = cv.captureStream(30); } catch (e) { $("hint").textContent = U.noRec; return; }
@@ -429,16 +517,8 @@
       rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
       rec.onstop = function () {
         var type = rec.mimeType || mime || "video/webm";
-        ext = type.indexOf("mp4") > -1 ? "mp4" : "webm";
-        blob = new Blob(chunks, { type: type.split(";")[0] });
-        setBusy(false); rec = null;
-        $("btnRec").textContent = U.save; $("btnRec").setAttribute("data-mode", "save");
-        $("hint").textContent = U.saved + (ext === "webm" ? U.webm : "");
-        try { showPreview(URL.createObjectURL(blob), false); } catch (e) {}
-        try {
-          var f = new File([blob], "toy-chakyruu." + ext, { type: blob.type });
-          if (navigator.canShare && navigator.canShare({ files: [f] })) { $("btnShare").hidden = false; $("btnShare").onclick = function () { navigator.share({ files: [f] }).catch(function () {}); }; }
-        } catch (e) {}
+        blobReady(new Blob(chunks, { type: type.split(";")[0] }), type.indexOf("mp4") > -1 ? "mp4" : "webm");
+        rec = null;
       };
       setBusy(true); rec.start(250); play();
     }
