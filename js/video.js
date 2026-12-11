@@ -367,8 +367,12 @@
     }
     var playing = false, t0 = 0, loop = preview, rec = null, chunks = [], blob = null, ext = "mp4", recording = false;
 
+    var lastF = 0;
     function frame(now) {
       if (!playing) return;
+      // Телефон кадрларды токтотсо (экран өчүп калса) — убакытты жылдырбай, анимацияны улантабыз
+      if (recording && lastF && now - lastF > 700) t0 += now - lastF - 16;
+      lastF = now;
       var t = (now - t0) / 1000;
       if (t >= DUR) { if (loop) { t0 = now; t = 0; } else { t = DUR; playing = false; draw(t); $("prog").style.width = "100%"; finished(); return; } }
       if (audio) audio.volume = clamp((DUR - t) / 1.2);
@@ -377,12 +381,30 @@
       if (recording) $("hint").textContent = U.recording.replace("{s}", Math.max(0, Math.ceil(DUR - t)));
       requestAnimationFrame(frame);
     }
+    var hiddenAt = 0, wake = null;
+    function keepAwake() { try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { wake = w; }).catch(function () {}); } catch (e) {} }
+    function freeAwake() { try { if (wake) wake.release(); } catch (e) {} wake = null; }
+    document.addEventListener("visibilitychange", function () {
+      if (!playing || preview) return;
+      if (document.hidden) {
+        hiddenAt = performance.now();
+        if (audio) { try { audio.pause(); } catch (e) {} }
+        if (rec && rec.state === "recording") { try { rec.pause(); } catch (e) {} }
+      } else if (hiddenAt) {
+        t0 += performance.now() - hiddenAt; hiddenAt = 0;
+        if (audio) { try { audio.currentTime = Math.max(0, (performance.now() - t0) / 1000); audio.play().catch(function () {}); } catch (e) {} }
+        if (rec && rec.state === "paused") { try { rec.resume(); } catch (e) {} }
+        keepAwake();
+      }
+    });
     function play() {
+      keepAwake(); lastF = 0;
       $("bigPlay").hidden = true; playing = true; t0 = performance.now();
       if (audio) { try { audio.currentTime = 0; audio.volume = 1; var pr = audio.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
       requestAnimationFrame(frame);
     }
     function finished() {
+      freeAwake();
       if (audio) { try { audio.pause(); } catch (e) {} }
       if (rec && rec.state === "recording") setTimeout(function () { try { rec.stop(); } catch (e) {} }, 400);
       else setBusy(false);
